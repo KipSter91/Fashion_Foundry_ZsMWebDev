@@ -1,26 +1,58 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
+/* Class-based theming (works with next-themes) */
+:root,
+html.light {
+  color-scheme: light;
+  --bg: #ffffff; /* white */
+  --fg: #1f2937; /* gray-800 */
+  --muted: #64748b; /* slate-500 */
+  --card: #ffffff;
+  --border: #e5e7eb; /* gray-200 */
+  --surface: #f8fafc; /* slate-50 */
+  --accent: #0ea5e9; /* sky-500 */
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+html.dark {
+  color-scheme: dark;
+  --bg: #0e1422; /* deep navy-ish dark, softer than pure black */
+  --fg: #e5e7eb; /* gray-200 */
+  --muted: #a3b0c2; /* softened slate-300/400 */
+  --card: #111827; /* slate-900 */
+  --border: #1f2937; /* gray-800 */
+  --surface: #0f172a; /* slate-900 */
+  --accent: #38bdf8; /* sky-400 */
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: var(--bg);
+  color: var(--fg);
+  font-family:
+    var(--font-geist-sans),
+    ui-sans-serif,
+    system-ui,
+    -apple-system,
+    Segoe UI,
+    Roboto,
+    Arial,
+    "Apple Color Emoji",
+    "Segoe UI Emoji";
+}
+
+/* Subtle defaults */
+a {
+  color: inherit;
+  text-decoration: none;
+}
+hr {
+  border-color: var(--border);
+}
+
+::selection {
+  background: color-mix(in oklab, var(--accent) 30%, transparent);
+}
+
+h1,
+h2 {
+  letter-spacing: -0.01em;
 }
