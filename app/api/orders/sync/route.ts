@@ -92,6 +92,11 @@ export async function POST(req: NextRequest) {
       currency: session.currency || "eur",
       customerEmail: session.customer_details?.email || user_email || undefined,
       customerName: session.customer_details?.name || user_name || undefined,
+      couponCode: session.metadata?.coupon_used || "" || undefined,
+      couponValid: session.metadata?.coupon_valid === "true",
+      discountPercent: session.metadata?.discount_percent
+        ? Number(session.metadata.discount_percent)
+        : undefined,
       items: items.map((i) => ({
         _type: "orderItem",
         _key: i.productId || i.sku,

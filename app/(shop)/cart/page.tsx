@@ -4,45 +4,41 @@ import { formatPrice } from "@/lib/utils/formatPrice";
 import { Container } from "@/components/ui/Container";
 import { Button } from "@/components/ui/Button";
 import { useUser, SignInButton } from "@clerk/nextjs";
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
+import { useLiveCart } from "@/lib/hooks/useLiveCart";
 
-type ActiveBanner = {
-  active: boolean;
-  title?: string;
-  message?: string;
-  couponCode?: string;
-  discountPercent?: number;
-};
+// banner type is provided by useLiveCart
 
 export default function CartPage() {
-  const { items, updateQuantity, remove, clear, getTotalPrice, getTotalItems } =
-    useCart();
+  const {
+    items,
+    updateQuantity,
+    remove,
+    clear,
+    getTotalPrice,
+    getTotalItems,
+    coupon,
+    setCoupon,
+  } = useCart();
   const { isSignedIn } = useUser();
   const total = getTotalPrice();
   const totalItems = getTotalItems();
 
   // Banner/coupon state
-  const [banner, setBanner] = useState<ActiveBanner | null>(null);
-  const [couponInput, setCouponInput] = useState("");
-  const [appliedCoupon, setAppliedCoupon] = useState<string | null>(null);
-
-  useEffect(() => {
-    // Fetch active sale banner for coupon validation
-    fetch("/api/marketing/sale-banner")
-      .then((r) => r.json())
-      .then((data: ActiveBanner) => setBanner(data?.active ? data : null))
-      .catch(() => setBanner(null));
-  }, []);
+  const { banner } = useLiveCart();
+  const [couponInput, setCouponInput] = useState(coupon ?? "");
 
   const discountAmount = useMemo(() => {
-    if (!banner?.active || !banner.couponCode || !banner.discountPercent) return 0;
-    if (!appliedCoupon) return 0;
-    const match = appliedCoupon.trim().toLowerCase() === banner.couponCode.trim().toLowerCase();
+    if (!banner?.active || !banner.couponCode || !banner.discountPercent)
+      return 0;
+    if (!coupon) return 0;
+    const match =
+      coupon.trim().toLowerCase() === banner.couponCode.trim().toLowerCase();
     if (!match) return 0;
     return Math.round((total * banner.discountPercent) / 100);
-  }, [banner, appliedCoupon, total]);
+  }, [banner, coupon, total]);
 
   const grandTotal = Math.max(0, total - discountAmount);
 
@@ -66,12 +62,52 @@ export default function CartPage() {
 
   const handleCheckout = async () => {
     try {
+      // Validate cart against backend first to ensure inventory/price are up-to-date
+      const validateRes = await fetch("/api/cart/validate", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ items }),
+      });
+      if (validateRes.ok) {
+        type Update = Partial<{
+          productId: string;
+          sku: string;
+          title: string;
+          price: number;
+          inventory: number;
+          active: boolean;
+          slug: string;
+          imageUrl: string;
+        }>;
+        const data = (await validateRes.json()) as { updates?: Update[] };
+        if (Array.isArray(data.updates) && data.updates.length) {
+          // Opportunistically reconcile on the client before proceeding
+          const state = useCart.getState() as {
+            reconcileMany?: (
+              updates: Array<{
+                productId?: string;
+                sku?: string;
+                title?: string;
+                price?: number;
+                inventory?: number;
+                active?: boolean;
+                slug?: string;
+                imageUrl?: string;
+              }>
+            ) => void;
+          };
+          if (typeof state.reconcileMany === "function") {
+            state.reconcileMany(data.updates);
+          }
+        }
+      }
+
       const response = await fetch("/api/checkout", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
         },
-        body: JSON.stringify({ items, coupon: appliedCoupon || undefined }),
+        body: JSON.stringify({ items, coupon: coupon || undefined }),
       });
 
       const { sessionId } = await response.json();
@@ -108,9 +144,9 @@ export default function CartPage() {
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
           {/* Cart Items */}
           <div className="lg:col-span-2 space-y-4">
-            {items.map((item) => (
+            {items.map((item, idx) => (
               <div
-                key={item.productId || item.sku}
+                key={`${item.productId ?? ""}:${item.sku ?? ""}:${idx}`}
                 className="flex gap-4 p-4 rounded-lg border"
                 style={{
                   borderColor: "var(--border)",
@@ -205,29 +241,44 @@ export default function CartPage() {
                       <input
                         value={couponInput}
                         onChange={(e) => setCouponInput(e.target.value)}
-                        placeholder={banner.couponCode ? `Coupon code (hint: ${banner.couponCode})` : "Coupon code"}
+                        placeholder={
+                          banner.couponCode
+                            ? `Coupon code (hint: ${banner.couponCode})`
+                            : "Coupon code"
+                        }
                         className="flex-1 rounded border px-3 py-2 text-sm"
-                        style={{ borderColor: "var(--border)", background: "var(--surface)", color: "var(--fg)" }}
+                        style={{
+                          borderColor: "var(--border)",
+                          background: "var(--surface)",
+                          color: "var(--fg)",
+                        }}
                       />
-                      {appliedCoupon ? (
+                      {coupon ? (
                         <Button
                           variant="secondary"
-                          onClick={() => setAppliedCoupon(null)}
+                          onClick={() => {
+                            setCoupon(undefined);
+                            setCouponInput("");
+                          }}
                           className="text-sm">
                           Remove
                         </Button>
                       ) : (
                         <Button
-                          onClick={() => setAppliedCoupon(couponInput.trim())}
+                          onClick={() => setCoupon(couponInput.trim())}
                           className="text-sm">
                           Apply
                         </Button>
                       )}
                     </div>
-                    {appliedCoupon && discountAmount > 0 ? (
-                      <p className="text-green-600 text-sm mt-2">Discount applied: -{formatPrice(discountAmount)}</p>
-                    ) : appliedCoupon && discountAmount === 0 ? (
-                      <p className="text-red-600 text-sm mt-2">Invalid or inactive coupon</p>
+                    {coupon && discountAmount > 0 ? (
+                      <p className="text-green-600 text-sm mt-2">
+                        Discount applied: -{formatPrice(discountAmount)}
+                      </p>
+                    ) : coupon && discountAmount === 0 ? (
+                      <p className="text-red-600 text-sm mt-2">
+                        Invalid or inactive coupon
+                      </p>
                     ) : null}
                   </div>
                 )}

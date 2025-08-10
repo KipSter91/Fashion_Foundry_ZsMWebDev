@@ -60,6 +60,25 @@ export default defineType({
       type: "string",
     }),
     defineField({
+      name: "couponCode",
+      title: "Coupon Code",
+      type: "string",
+      description: "Coupon code used at checkout, if any",
+    }),
+    defineField({
+      name: "couponValid",
+      title: "Coupon Valid",
+      type: "boolean",
+      initialValue: false,
+      description: "Whether the coupon was validated and applied",
+    }),
+    defineField({
+      name: "discountPercent",
+      title: "Discount Percent",
+      type: "number",
+      description: "Percent off applied if coupon was valid",
+    }),
+    defineField({
       name: "items",
       title: "Order Items",
       type: "array",

@@ -1,4 +1,4 @@
-import { client } from "@/sanity/lib/client";
+import { sanityFetch } from "@/sanity/lib/live";
 import { Container } from "@/components/ui/Container";
 
 type BannerDoc = {
@@ -9,9 +9,9 @@ type BannerDoc = {
 };
 
 export default async function SaleBanner() {
-  const now = new Date().toISOString();
-  const query = `*[_type == "saleBanner" && active == true && (!defined(startsAt) || startsAt <= $now) && (!defined(endsAt) || endsAt >= $now)] | order(_updatedAt desc)[0]{ title, message, couponCode, discountPercent }`;
-  const banner = await client.fetch<BannerDoc | null>(query, { now });
+  const query = `*[_type == "saleBanner" && active == true && (!defined(startsAt) || startsAt <= now()) && (!defined(endsAt) || endsAt >= now())] | order(_updatedAt desc)[0]{ title, message, couponCode, discountPercent }`;
+  const res = await sanityFetch({ query, tags: ["saleBanner"] });
+  const banner = (res?.data ?? null) as BannerDoc | null;
   if (!banner) return null;
 
   const { title, message, couponCode, discountPercent } = banner;

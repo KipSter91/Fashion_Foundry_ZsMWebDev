@@ -40,6 +40,9 @@ export type OrderDoc = {
   currency: string;
   customerEmail?: string;
   customerName?: string;
+  couponCode?: string;
+  couponValid?: boolean;
+  discountPercent?: number;
   items: OrderItem[];
   createdAt: string;
 };
@@ -215,6 +218,9 @@ export async function fetchUserOrders(userId: string): Promise<OrderDoc[]> {
       currency,
       customerEmail,
       customerName,
+      couponCode,
+      couponValid,
+      discountPercent,
       items,
       createdAt
     }`;
