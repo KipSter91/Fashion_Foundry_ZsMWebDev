@@ -70,9 +70,21 @@ export default defineType({
           title: "Order Item",
           fields: [
             {
+              name: "productId",
+              title: "Product Document ID",
+              type: "string",
+              description: "Sanity _id of the product (if available)",
+            },
+            {
               name: "sku",
               title: "SKU",
               type: "string",
+            },
+            {
+              name: "displaySku",
+              title: "Display SKU",
+              type: "string",
+              description: "Original human-readable SKU value (if different)",
             },
             {
               name: "title",

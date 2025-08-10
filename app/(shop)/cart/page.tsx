@@ -78,7 +78,7 @@ export default function CartPage() {
           <div className="lg:col-span-2 space-y-4">
             {items.map((item) => (
               <div
-                key={item.sku}
+                key={item.productId || item.sku}
                 className="flex gap-4 p-4 rounded-lg border"
                 style={{
                   borderColor: "var(--border)",
@@ -109,7 +109,7 @@ export default function CartPage() {
                   <p
                     className="text-sm mt-1"
                     style={{ color: "var(--muted)" }}>
-                    SKU: {item.sku}
+                    SKU: {item.displaySku || item.sku}
                   </p>
                   <p className="font-semibold mt-2">
                     {formatPrice(item.price)}
@@ -119,7 +119,9 @@ export default function CartPage() {
                 {/* Quantity Controls */}
                 <div className="flex items-center gap-2">
                   <button
-                    onClick={() => updateQuantity(item.sku, item.qty - 1)}
+                    onClick={() =>
+                      updateQuantity(item.productId || item.sku, item.qty - 1)
+                    }
                     className="w-8 h-8 rounded border flex items-center justify-center hover:bg-gray-100"
                     style={{ borderColor: "var(--border)" }}>
                     −
@@ -128,7 +130,9 @@ export default function CartPage() {
                     {item.qty}
                   </span>
                   <button
-                    onClick={() => updateQuantity(item.sku, item.qty + 1)}
+                    onClick={() =>
+                      updateQuantity(item.productId || item.sku, item.qty + 1)
+                    }
                     disabled={
                       item.inventory ? item.qty >= item.inventory : false
                     }
@@ -140,7 +144,7 @@ export default function CartPage() {
 
                 {/* Remove Button */}
                 <button
-                  onClick={() => remove(item.sku)}
+                  onClick={() => remove(item.productId || item.sku)}
                   className="text-sm px-2 py-1 rounded hover:bg-red-100 text-red-600">
                   Remove
                 </button>

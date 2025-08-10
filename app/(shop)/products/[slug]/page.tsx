@@ -204,6 +204,8 @@ export default async function ProductDetailPage({ params }: Props) {
               <AddToCartButton
                 product={{
                   sku: product.sku || `product-${product._id}`,
+                  productId: product._id,
+                  displaySku: product.sku || undefined,
                   title: product.title,
                   price: product.priceCents,
                   inventory: product.inventory,

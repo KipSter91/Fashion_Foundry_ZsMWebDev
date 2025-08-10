@@ -6,6 +6,8 @@ import { Button } from "@/components/ui/Button";
 interface Props {
   product: {
     sku: string;
+    productId?: string;
+    displaySku?: string;
     title: string;
     price: number; // in cents
     inventory?: number;
@@ -21,7 +23,11 @@ export function AddToCartButton({ product }: Props) {
 
   // Check current quantity in cart
   const currentInCart =
-    items.find((item) => item.sku === product.sku)?.qty || 0;
+    items.find((item) =>
+      product.productId
+        ? item.productId === product.productId
+        : item.sku === product.sku
+    )?.qty || 0;
   const maxQuantity = product.inventory
     ? Math.min(product.inventory - currentInCart, 99)
     : 99;
@@ -34,6 +40,8 @@ export function AddToCartButton({ product }: Props) {
     try {
       const cartItem: Omit<CartItem, "qty"> = {
         sku: product.sku,
+        productId: product.productId,
+        displaySku: product.displaySku,
         title: product.title,
         price: product.price,
         imageUrl: product.imageUrl,

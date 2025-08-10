@@ -9,6 +9,9 @@ export interface CartItem {
   imageUrl?: string;
   inventory?: number; // available stock
   slug: string;
+  // New: keep a stable reference to the product doc and displayable SKU
+  productId?: string;
+  displaySku?: string;
 }
 
 interface CartState {
@@ -29,7 +32,9 @@ export const useCart = create<CartState>()(
       items: [],
       add: (item, quantity = 1) =>
         set((state) => {
-          const existingItem = state.items.find((i) => i.sku === item.sku);
+          const existingItem = state.items.find((i) =>
+            item.productId ? i.productId === item.productId : i.sku === item.sku
+          );
           if (existingItem) {
             const newQty = existingItem.qty + quantity;
             // Check inventory limit
@@ -38,7 +43,13 @@ export const useCart = create<CartState>()(
             }
             return {
               items: state.items.map((i) =>
-                i.sku === item.sku ? { ...i, qty: newQty } : i
+                item.productId
+                  ? i.productId === item.productId
+                    ? { ...i, qty: newQty }
+                    : i
+                  : i.sku === item.sku
+                    ? { ...i, qty: newQty }
+                    : i
               ),
             };
           }
@@ -49,14 +60,26 @@ export const useCart = create<CartState>()(
       updateQuantity: (sku, qty) =>
         set((state) => {
           if (qty <= 0) {
-            return { items: state.items.filter((i) => i.sku !== sku) };
+            return {
+              items: state.items.filter(
+                (i) => !(i.sku === sku || (i.productId && i.productId === sku))
+              ),
+            };
           }
           return {
-            items: state.items.map((i) => (i.sku === sku ? { ...i, qty } : i)),
+            items: state.items.map((i) =>
+              i.sku === sku || (i.productId && i.productId === sku)
+                ? { ...i, qty }
+                : i
+            ),
           };
         }),
       remove: (sku) =>
-        set((state) => ({ items: state.items.filter((x) => x.sku !== sku) })),
+        set((state) => ({
+          items: state.items.filter(
+            (x) => !(x.sku === sku || (x.productId && x.productId === sku))
+          ),
+        })),
       clear: () => set({ items: [] }),
       setCoupon: (code) => set({ coupon: code }),
       getTotalItems: () =>

@@ -9,6 +9,8 @@ const webhookSecret = process.env.STRIPE_WEBHOOK_SECRET!;
 
 interface CartItem {
   sku: string;
+  productId?: string;
+  displaySku?: string;
   title: string;
   price: number;
   qty: number;
@@ -41,7 +43,14 @@ export async function POST(request: NextRequest) {
     switch (event.type) {
       case "checkout.session.completed":
         const session = event.data.object as Stripe.Checkout.Session;
-        await handleSuccessfulPayment(session);
+        // Retrieve expanded line items to reconstruct items
+        const fullSession = await stripe.checkout.sessions.retrieve(
+          session.id,
+          {
+            expand: ["line_items", "line_items.data.price.product"],
+          }
+        );
+        await handleSuccessfulPayment(fullSession);
         break;
       default:
         console.log(`Unhandled event type: ${event.type}`);
@@ -59,14 +68,31 @@ export async function POST(request: NextRequest) {
 
 async function handleSuccessfulPayment(session: Stripe.Checkout.Session) {
   try {
-    const { user_id, cart_items } = session.metadata || {};
+    const { user_id } = session.metadata || {};
 
-    if (!user_id || !cart_items) {
+    if (!user_id) {
       console.error("Missing required metadata in session");
       return;
     }
 
-    const items: CartItem[] = JSON.parse(cart_items);
+    const li = (session.line_items?.data ||
+      []) as Stripe.ApiList<Stripe.LineItem>["data"];
+    const items: CartItem[] = (li || []).map((line: Stripe.LineItem) => {
+      const prod = (line.price?.product || null) as Stripe.Product | null;
+      const md = (prod?.metadata || {}) as Record<string, string>;
+      return {
+        sku: md.sku || prod?.metadata?.sku || prod?.id || "",
+        productId: md.productId || undefined,
+        displaySku: md.displaySku || undefined,
+        title: (prod?.name || line.description || "") as string,
+        price: line.price?.unit_amount || 0,
+        qty: line.quantity || 1,
+        imageUrl:
+          Array.isArray(prod?.images) && prod.images.length > 0
+            ? prod.images[0]
+            : undefined,
+      };
+    });
     const sanityClient = getSanityWriteClient();
 
     if (!sanityClient) {
@@ -87,8 +113,10 @@ async function handleSuccessfulPayment(session: Stripe.Checkout.Session) {
       customerName: session.customer_details?.name,
       items: items.map((item: CartItem) => ({
         _type: "orderItem",
-        _key: item.sku,
+        _key: item.productId || item.sku,
         sku: item.sku,
+        productId: item.productId,
+        displaySku: item.displaySku,
         title: item.title,
         price: item.price,
         quantity: item.qty,
@@ -105,10 +133,14 @@ async function handleSuccessfulPayment(session: Stripe.Checkout.Session) {
     for (const item of items) {
       try {
         // Fetch current product
-        const product = await sanityClient.fetch(
-          `*[_type == "product" && sku == $sku][0]`,
-          { sku: item.sku }
-        );
+        const product = item.productId
+          ? await sanityClient.fetch(`*[_type == "product" && _id == $id][0]`, {
+              id: item.productId,
+            })
+          : await sanityClient.fetch(
+              `*[_type == "product" && sku == $sku][0]`,
+              { sku: item.sku }
+            );
 
         if (product && typeof product.inventory === "number") {
           const newInventory = Math.max(0, product.inventory - item.qty);

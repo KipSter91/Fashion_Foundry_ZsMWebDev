@@ -10,6 +10,8 @@ interface CheckoutItem {
   price: number;
   qty: number;
   imageUrl?: string;
+  productId?: string;
+  displaySku?: string;
 }
 
 export async function POST(req: NextRequest) {
@@ -38,6 +40,8 @@ export async function POST(req: NextRequest) {
           images: item.imageUrl ? [item.imageUrl] : undefined,
           metadata: {
             sku: item.sku,
+            productId: item.productId || "",
+            displaySku: item.displaySku || "",
           },
         },
         unit_amount: item.price, // Price already in cents
@@ -65,7 +69,7 @@ export async function POST(req: NextRequest) {
       billing_address_collection: "auto",
       phone_number_collection: { enabled: true },
       shipping_address_collection: {
-        allowed_countries: ["HU", "DE", "AT", "RO", "SK", "CZ", "GB", "US"],
+        allowed_countries: ["NL", "DE", "HU", "GB", "US"],
       },
       success_url: `${req.nextUrl.origin}/checkout/success?session_id={CHECKOUT_SESSION_ID}`,
       cancel_url: `${req.nextUrl.origin}/cart`,
@@ -74,7 +78,6 @@ export async function POST(req: NextRequest) {
         user_id: userId,
         user_email: email || "",
         user_name: fullName || "",
-        cart_items: JSON.stringify(items),
       },
     });
 

@@ -37,11 +37,10 @@ export async function POST(req: NextRequest) {
 
     // Fetch session with expanded details
     const session = await stripe.checkout.sessions.retrieve(session_id, {
-      expand: ["payment_intent", "line_items"],
+      expand: ["payment_intent", "line_items", "line_items.data.price.product"],
     });
 
-    const { user_id, user_email, user_name, cart_items } =
-      session.metadata || {};
+    const { user_id, user_email, user_name } = session.metadata || {};
     if (!user_id) {
       return NextResponse.json(
         { error: "Missing user_id in metadata" },
@@ -51,12 +50,31 @@ export async function POST(req: NextRequest) {
 
     type CartItem = {
       sku: string;
+      productId?: string;
+      displaySku?: string;
       title: string;
       price: number;
       qty: number;
       imageUrl?: string;
     };
-    const items: CartItem[] = cart_items ? JSON.parse(cart_items) : [];
+    const li = (session.line_items?.data ||
+      []) as Stripe.ApiList<Stripe.LineItem>["data"];
+    const items: CartItem[] = (li || []).map((line: Stripe.LineItem) => {
+      const prod = (line.price?.product || null) as Stripe.Product | null;
+      const md = (prod?.metadata || {}) as Record<string, string>;
+      return {
+        sku: md.sku || prod?.metadata?.sku || prod?.id || "",
+        productId: md.productId || undefined,
+        displaySku: md.displaySku || undefined,
+        title: (prod?.name || line.description || "") as string,
+        price: line.price?.unit_amount || 0,
+        qty: line.quantity || 1,
+        imageUrl:
+          Array.isArray(prod?.images) && prod.images.length > 0
+            ? prod.images[0]
+            : undefined,
+      };
+    });
 
     const orderDoc = {
       _type: "order",
@@ -76,8 +94,10 @@ export async function POST(req: NextRequest) {
       customerName: session.customer_details?.name || user_name || undefined,
       items: items.map((i) => ({
         _type: "orderItem",
-        _key: i.sku,
+        _key: i.productId || i.sku,
         sku: i.sku,
+        productId: i.productId,
+        displaySku: i.displaySku,
         title: i.title,
         price: i.price,
         quantity: i.qty,
@@ -91,10 +111,15 @@ export async function POST(req: NextRequest) {
     // Update inventory for each item if possible
     for (const i of items) {
       try {
-        const product = await sanity.fetch(
-          `*[_type == "product" && sku == $sku][0]{ _id, inventory }`,
-          { sku: i.sku }
-        );
+        const product = i.productId
+          ? await sanity.fetch(
+              `*[_type == "product" && _id == $id][0]{ _id, inventory }`,
+              { id: i.productId }
+            )
+          : await sanity.fetch(
+              `*[_type == "product" && sku == $sku][0]{ _id, inventory }`,
+              { sku: i.sku }
+            );
         if (product && typeof product.inventory === "number") {
           const newInventory = Math.max(0, product.inventory - i.qty);
           await sanity
