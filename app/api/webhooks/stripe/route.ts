@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { headers } from "next/headers";
 import Stripe from "stripe";
-import { getSanityClient } from "@/lib/sanity/client";
+import { getSanityWriteClient } from "@/lib/sanity/client";
 
 const stripe = new Stripe(process.env.STRIPE_SECRET_KEY!, {
   apiVersion: "2025-07-30.basil",
@@ -69,10 +69,10 @@ async function handleSuccessfulPayment(session: Stripe.Checkout.Session) {
     }
 
     const items: CartItem[] = JSON.parse(cart_items);
-    const sanityClient = getSanityClient();
+    const sanityClient = getSanityWriteClient();
 
     if (!sanityClient) {
-      console.error("Sanity client not available");
+      console.error("Sanity write client not available");
       return;
     }
 

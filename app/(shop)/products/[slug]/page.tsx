@@ -1,5 +1,6 @@
 import { Container } from "@/components/ui/Container";
 import { fetchProductBySlug, type ProductDetail } from "@/lib/sanity/queries";
+import { sanityFetch } from "@/sanity/lib/live";
 import { formatPrice } from "@/lib/utils/formatPrice";
 import { RichText } from "@/components/ui/RichText";
 import { AddToCartButton } from "@/components/cart/AddToCartButton";
@@ -11,7 +12,36 @@ interface Props {
 
 export default async function ProductDetailPage({ params }: Props) {
   const { slug } = await params;
-  const product: ProductDetail | null = await fetchProductBySlug(slug);
+  // Prefer live-enabled fetch; fallback to helper on error
+  let product: ProductDetail | null = null;
+  const productQuery = `*[_type == "product" && slug.current == $slug && !(_id in path('drafts.**'))][0]{
+    _id,
+    title,
+    slug,
+    price,
+    compareAtPrice,
+    sku,
+    inventory,
+    active,
+    mainImage,
+    images,
+    description,
+    categories[]->{_id, title, slug},
+    "priceCents": round(price * 100),
+    "compareAtCents": coalesce(round(compareAtPrice * 100), null),
+    "imageUrl": coalesce(mainImage.asset->url, images[0].asset->url),
+    "allImageUrls": [mainImage.asset->url] + images[].asset->url
+  }`;
+  try {
+    const { data } = await sanityFetch({
+      query: productQuery,
+      params: { slug },
+      tags: ["product"],
+    });
+    product = (data ?? null) as ProductDetail | null;
+  } catch {
+    product = await fetchProductBySlug(slug);
+  }
   return (
     <Container>
       <div className="py-12">
