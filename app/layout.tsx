@@ -5,6 +5,7 @@ import { Providers } from "@/components/Providers";
 import Header from "@/components/layout/Header";
 import Footer from "@/components/layout/Footer";
 import { SanityLive } from "@/sanity/lib/live";
+import SaleBanner from "@/components/layout/SaleBanner";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -36,6 +37,9 @@ export default function RootLayout({
         className={`${geistSans.variable} ${geistMono.variable} antialiased min-h-screen flex flex-col`}
         suppressHydrationWarning>
         <Providers>
+          {/* Global sale banner */}
+          {/* Server component: fetches active banner from Sanity */}
+          <SaleBanner />
           <Header />
           <main className="flex-1">{children}</main>
           <Footer />

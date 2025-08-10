@@ -4,8 +4,17 @@ import { formatPrice } from "@/lib/utils/formatPrice";
 import { Container } from "@/components/ui/Container";
 import { Button } from "@/components/ui/Button";
 import { useUser, SignInButton } from "@clerk/nextjs";
+import { useEffect, useMemo, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
+
+type ActiveBanner = {
+  active: boolean;
+  title?: string;
+  message?: string;
+  couponCode?: string;
+  discountPercent?: number;
+};
 
 export default function CartPage() {
   const { items, updateQuantity, remove, clear, getTotalPrice, getTotalItems } =
@@ -13,6 +22,29 @@ export default function CartPage() {
   const { isSignedIn } = useUser();
   const total = getTotalPrice();
   const totalItems = getTotalItems();
+
+  // Banner/coupon state
+  const [banner, setBanner] = useState<ActiveBanner | null>(null);
+  const [couponInput, setCouponInput] = useState("");
+  const [appliedCoupon, setAppliedCoupon] = useState<string | null>(null);
+
+  useEffect(() => {
+    // Fetch active sale banner for coupon validation
+    fetch("/api/marketing/sale-banner")
+      .then((r) => r.json())
+      .then((data: ActiveBanner) => setBanner(data?.active ? data : null))
+      .catch(() => setBanner(null));
+  }, []);
+
+  const discountAmount = useMemo(() => {
+    if (!banner?.active || !banner.couponCode || !banner.discountPercent) return 0;
+    if (!appliedCoupon) return 0;
+    const match = appliedCoupon.trim().toLowerCase() === banner.couponCode.trim().toLowerCase();
+    if (!match) return 0;
+    return Math.round((total * banner.discountPercent) / 100);
+  }, [banner, appliedCoupon, total]);
+
+  const grandTotal = Math.max(0, total - discountAmount);
 
   if (items.length === 0) {
     return (
@@ -39,7 +71,7 @@ export default function CartPage() {
         headers: {
           "Content-Type": "application/json",
         },
-        body: JSON.stringify({ items }),
+        body: JSON.stringify({ items, coupon: appliedCoupon || undefined }),
       });
 
       const { sessionId } = await response.json();
@@ -167,10 +199,48 @@ export default function CartPage() {
                   <span>Subtotal ({totalItems} items)</span>
                   <span className="font-medium">{formatPrice(total)}</span>
                 </div>
+                {banner?.active && (
+                  <div className="pt-2">
+                    <div className="flex gap-2">
+                      <input
+                        value={couponInput}
+                        onChange={(e) => setCouponInput(e.target.value)}
+                        placeholder={banner.couponCode ? `Coupon code (hint: ${banner.couponCode})` : "Coupon code"}
+                        className="flex-1 rounded border px-3 py-2 text-sm"
+                        style={{ borderColor: "var(--border)", background: "var(--surface)", color: "var(--fg)" }}
+                      />
+                      {appliedCoupon ? (
+                        <Button
+                          variant="secondary"
+                          onClick={() => setAppliedCoupon(null)}
+                          className="text-sm">
+                          Remove
+                        </Button>
+                      ) : (
+                        <Button
+                          onClick={() => setAppliedCoupon(couponInput.trim())}
+                          className="text-sm">
+                          Apply
+                        </Button>
+                      )}
+                    </div>
+                    {appliedCoupon && discountAmount > 0 ? (
+                      <p className="text-green-600 text-sm mt-2">Discount applied: -{formatPrice(discountAmount)}</p>
+                    ) : appliedCoupon && discountAmount === 0 ? (
+                      <p className="text-red-600 text-sm mt-2">Invalid or inactive coupon</p>
+                    ) : null}
+                  </div>
+                )}
                 <div className="flex justify-between">
                   <span>Shipping</span>
                   <span className="text-green-600">Free</span>
                 </div>
+                {discountAmount > 0 && (
+                  <div className="flex justify-between text-green-600">
+                    <span>Discount</span>
+                    <span>-{formatPrice(discountAmount)}</span>
+                  </div>
+                )}
               </div>
 
               <div
@@ -178,7 +248,7 @@ export default function CartPage() {
                 style={{ borderColor: "var(--border)" }}>
                 <div className="flex justify-between text-lg font-semibold">
                   <span>Total</span>
-                  <span>{formatPrice(total)}</span>
+                  <span>{formatPrice(grandTotal)}</span>
                 </div>
               </div>
 
