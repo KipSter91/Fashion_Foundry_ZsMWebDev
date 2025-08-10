@@ -1,10 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
-import { auth } from "@clerk/nextjs/server";
+import { auth, currentUser } from "@clerk/nextjs/server";
 import Stripe from "stripe";
 
-const stripe = new Stripe(process.env.STRIPE_SECRET_KEY!, {
-  apiVersion: "2025-07-30.basil",
-});
+const stripe = new Stripe(process.env.STRIPE_SECRET_KEY!);
 
 interface CheckoutItem {
   sku: string;
@@ -47,16 +45,35 @@ export async function POST(req: NextRequest) {
       quantity: item.qty,
     }));
 
+    // Lookup Clerk user to prefill customer details in Stripe
+    // Prefill using Clerk's current user (no backend client required)
+    const u = await currentUser();
+    const email =
+      u?.primaryEmailAddress?.emailAddress ||
+      u?.emailAddresses?.[0]?.emailAddress;
+    const fullName =
+      u?.fullName || [u?.firstName, u?.lastName].filter(Boolean).join(" ");
+
     // Create Stripe checkout session
     const session = await stripe.checkout.sessions.create({
-      payment_method_types: ["card"],
+      // payment_method_types is optional with modern API versions; Stripe will infer supported methods
       line_items: lineItems,
       mode: "payment",
+      // Prefill customer details so the user doesn't need to retype
+      customer_email: email || undefined,
+      customer_creation: "always",
+      billing_address_collection: "auto",
+      phone_number_collection: { enabled: true },
+      shipping_address_collection: {
+        allowed_countries: ["HU", "DE", "AT", "RO", "SK", "CZ", "GB", "US"],
+      },
       success_url: `${req.nextUrl.origin}/checkout/success?session_id={CHECKOUT_SESSION_ID}`,
       cancel_url: `${req.nextUrl.origin}/cart`,
       metadata: {
         // Store user and cart data for webhook processing
         user_id: userId,
+        user_email: email || "",
+        user_name: fullName || "",
         cart_items: JSON.stringify(items),
       },
     });

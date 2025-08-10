@@ -116,7 +116,6 @@ export default defineType({
       return {
         title: `Order from ${title || "Unknown"}`,
         subtitle: `€${((subtitle || 0) / 100).toFixed(2)}`,
-        media: "🛒",
       };
     },
   },
