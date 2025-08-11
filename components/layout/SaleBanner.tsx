@@ -18,26 +18,86 @@ export default async function SaleBanner() {
 
   return (
     <div
-      className="w-full"
-      style={{ background: "#111827", color: "#F9FAFB" }}>
+      className="w-full relative"
+      style={{
+        background: "var(--banner-bg)",
+        color: "var(--banner-fg)",
+        borderBottom: "1px solid var(--banner-border)",
+      }}>
       <Container>
-        <div className="py-2 text-sm flex flex-col md:flex-row gap-1 md:gap-2 items-center justify-center text-center">
-          <span className="font-medium">
-            {title || "Sale"}
-            {typeof discountPercent === "number"
-              ? ` • ${discountPercent}% OFF`
-              : ""}
-          </span>
-          {message ? <span className="opacity-90">{message}</span> : null}
-          {couponCode ? (
-            <span className="ml-2 inline-flex items-center gap-2">
-              <span className="px-2 py-0.5 rounded bg-white/10 border border-white/20 tracking-wider">
-                CODE: {couponCode}
-              </span>
-            </span>
-          ) : null}
+        <div
+          className="marquee"
+          aria-label="Sale banner">
+          <div
+            className="marquee__inner"
+            style={{
+              ...({ ["--marquee-duration"]: "22s" } as unknown as Record<
+                string,
+                string
+              >),
+            }}>
+            {[0, 1].map((idx) => (
+              <div
+                className="marquee__segment"
+                key={idx}>
+                {/* Promo badge */}
+                <span
+                  className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold tracking-wide"
+                  style={{ background: "var(--accent)", color: "#fff" }}>
+                  <svg
+                    xmlns="http://www.w3.org/2000/svg"
+                    viewBox="0 0 24 24"
+                    fill="currentColor"
+                    className="w-3.5 h-3.5">
+                    <path d="M21.8 13.4L12.6 4.2a1.5 1.5 0 00-1.06-.44H4.5A1.5 1.5 0 003 5.25v7.04c0 .4.16.78.44 1.06l9.2 9.2a1.5 1.5 0 002.12 0l6.04-6.04a1.5 1.5 0 000-2.12zM7.25 8.5a1.25 1.25 0 110-2.5 1.25 1.25 0 010 2.5z" />
+                  </svg>
+                  {typeof discountPercent === "number"
+                    ? `${discountPercent}% OFF`
+                    : title || "SALE"}
+                </span>
+
+                {/* Separator */}
+                <span
+                  aria-hidden
+                  className="opacity-30">
+                  •
+                </span>
+
+                {/* Title/message */}
+                <span className="font-medium tracking-wide">
+                  {title || "Limited-time offer"}
+                </span>
+                {message ? <span className="opacity-90">{message}</span> : null}
+
+                {/* Coupon chip */}
+                {couponCode ? (
+                  <span className="inline-flex items-center gap-1">
+                    <span
+                      className="px-2 py-0.5 rounded-full text-[11px] tracking-wider"
+                      style={{
+                        background:
+                          "color-mix(in oklab, var(--banner-fg) 8%, transparent)",
+                        border:
+                          "1px dashed color-mix(in oklab, var(--banner-fg) 35%, var(--banner-border))",
+                      }}>
+                      USE CODE: {couponCode}
+                    </span>
+                  </span>
+                ) : null}
+
+                {/* Separator */}
+                <span
+                  aria-hidden
+                  className="opacity-30">
+                  •
+                </span>
+              </div>
+            ))}
+          </div>
         </div>
       </Container>
+      {/* Edge fade for modern look */}
+      <div className="pointer-events-none absolute inset-0 [mask-image:linear-gradient(90deg,transparent,black_10%,black_90%,transparent)]"></div>
     </div>
   );
 }

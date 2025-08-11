@@ -11,17 +11,26 @@ html.light {
   --border: #e5e7eb; /* gray-200 */
   --surface: #f8fafc; /* slate-50 */
   --accent: #0ea5e9; /* sky-500 */
+  /* Banner (inverted vs base): light mode uses dark banner */
+  --banner-bg: #111827; /* slate-900 */
+  --banner-fg: #f9fafb; /* gray-50 */
+  --banner-border: #1f2937; /* gray-800 */
 }
 
 html.dark {
   color-scheme: dark;
-  --bg: #0e1422; /* deep navy-ish dark, softer than pure black */
-  --fg: #e5e7eb; /* gray-200 */
-  --muted: #a3b0c2; /* softened slate-300/400 */
-  --card: #111827; /* slate-900 */
-  --border: #1f2937; /* gray-800 */
-  --surface: #0f172a; /* slate-900 */
+  /* Make layers more distinct for better contrast */
+  --bg: #0b1220; /* darker base */
+  --fg: #e9eef5; /* slightly brighter text for readability */
+  --muted: #b3bfd0; /* lighter muted text */
+  --card: #1f2937; /* gray-800: lighter than bg */
+  --border: #334155; /* slate-700: more visible separators */
+  --surface: #111827; /* slate-900: between bg and card */
   --accent: #38bdf8; /* sky-400 */
+  /* Banner (inverted vs base): softer light instead of pure white */
+  --banner-bg: #f8fafc; /* slate-50 */
+  --banner-fg: #0f172a; /* slate-900 */
+  --banner-border: #cbd5e1; /* slate-300 */
 }
 
 body {
@@ -55,4 +64,63 @@ hr {
 h1,
 h2 {
   letter-spacing: -0.01em;
+}
+
+/* Marquee utilities */
+.marquee {
+  position: relative;
+  overflow: hidden;
+}
+.marquee__inner {
+  display: flex;
+  width: max-content;
+  gap: 2rem;
+  will-change: transform;
+  animation: marquee-left var(--marquee-duration, 30s) linear infinite;
+}
+.marquee__segment {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  white-space: nowrap;
+  padding-inline: 1rem;
+}
+.marquee:hover .marquee__inner {
+  animation-play-state: paused;
+}
+@keyframes marquee-left {
+  0% {
+    transform: translateX(0%);
+  }
+  100% {
+    transform: translateX(-50%);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .marquee__inner {
+    animation: none !important;
+    transform: none !important;
+  }
+}
+
+/* Smooth theme transitions (enabled only while html has .theme-transition) */
+html.theme-transition,
+html.theme-transition * {
+  /* Keep transitions focused to reduce shimmer */
+  transition-property: background-color, color, border-color;
+  transition-duration: 500ms; /* slightly faster, more dynamic */
+  transition-timing-function: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+/* Escape hatch: disable theme transitions for specific sections if needed */
+.no-theme-transition,
+.no-theme-transition * {
+  transition: none !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html.theme-transition,
+  html.theme-transition * {
+    transition: none !important;
+  }
 }
