@@ -18,15 +18,19 @@ export default async function SaleBanner() {
 
   return (
     <div
-      className="w-full relative"
+      className="w-full relative py-0.5 md:py-1 banner-gradient"
       style={{
-        background: "var(--banner-bg)",
         color: "var(--banner-fg)",
         borderBottom: "1px solid var(--banner-border)",
+        ...({
+          ["--banner-fg"]: "#ffffff",
+          ["--banner-border"]: "rgba(255,255,255,0.25)",
+          ["--banner-gradient-duration"]: "18s",
+        } as unknown as Record<string, string>),
       }}>
       <Container>
         <div
-          className="marquee"
+          className="marquee py-1 md:py-1.5"
           aria-label="Sale banner">
           <div
             className="marquee__inner"
@@ -39,16 +43,17 @@ export default async function SaleBanner() {
             {[0, 1].map((idx) => (
               <div
                 className="marquee__segment"
-                key={idx}>
+                key={idx}
+                style={{ gap: "0.5rem", paddingInline: "0.75rem" }}>
                 {/* Promo badge */}
                 <span
-                  className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold tracking-wide"
+                  className="inline-flex items-center gap-1 px-2 py-0.5 md:py-0.5 rounded-full text-[11px] md:text-xs font-semibold tracking-wide"
                   style={{ background: "var(--accent)", color: "#fff" }}>
                   <svg
                     xmlns="http://www.w3.org/2000/svg"
                     viewBox="0 0 24 24"
                     fill="currentColor"
-                    className="w-3.5 h-3.5">
+                    className="w-3 h-3">
                     <path d="M21.8 13.4L12.6 4.2a1.5 1.5 0 00-1.06-.44H4.5A1.5 1.5 0 003 5.25v7.04c0 .4.16.78.44 1.06l9.2 9.2a1.5 1.5 0 002.12 0l6.04-6.04a1.5 1.5 0 000-2.12zM7.25 8.5a1.25 1.25 0 110-2.5 1.25 1.25 0 010 2.5z" />
                   </svg>
                   {typeof discountPercent === "number"
@@ -59,21 +64,25 @@ export default async function SaleBanner() {
                 {/* Separator */}
                 <span
                   aria-hidden
-                  className="opacity-30">
+                  className="opacity-40 text-sm md:text-base">
                   •
                 </span>
 
                 {/* Title/message */}
-                <span className="font-medium tracking-wide">
+                <span className="font-semibold tracking-wide text-[13px] md:text-sm">
                   {title || "Limited-time offer"}
                 </span>
-                {message ? <span className="opacity-90">{message}</span> : null}
+                {message ? (
+                  <span className="opacity-90 text-[12px] md:text-sm">
+                    {message}
+                  </span>
+                ) : null}
 
                 {/* Coupon chip */}
                 {couponCode ? (
                   <span className="inline-flex items-center gap-1">
                     <span
-                      className="px-2 py-0.5 rounded-full text-[11px] tracking-wider"
+                      className="px-2 py-0.5 md:py-0.5 rounded-full text-[11px] md:text-xs tracking-wider"
                       style={{
                         background:
                           "color-mix(in oklab, var(--banner-fg) 8%, transparent)",
@@ -88,7 +97,7 @@ export default async function SaleBanner() {
                 {/* Separator */}
                 <span
                   aria-hidden
-                  className="opacity-30">
+                  className="opacity-40 text-sm md:text-base">
                   •
                 </span>
               </div>

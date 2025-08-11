@@ -15,15 +15,34 @@ export default function Header() {
   const { getTotalItems } = useCart();
   const [term, setTerm] = useState("");
   const router = useRouter();
+  const [scrolled, setScrolled] = useState(false);
 
   // Prevent hydration mismatch by only showing cart count after mount
   const cartItemCount = mounted ? getTotalItems() : 0;
 
   useEffect(() => setMounted(true), []);
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 4);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
   return (
     <header
-      className="sticky top-0 z-40 w-full border-b"
-      style={{ background: "var(--card)", borderColor: "var(--border)" }}>
+      className={`sticky top-0 z-40 w-full border-b transition-colors duration-200 ${
+        scrolled ? "shadow-sm" : ""
+      }`}
+      style={
+        scrolled
+          ? {
+              background: "color-mix(in oklab, var(--card) 65%, transparent)",
+              borderColor:
+                "color-mix(in oklab, var(--border) 55%, transparent)",
+              backdropFilter: "blur(10px)",
+              WebkitBackdropFilter: "blur(10px)",
+            }
+          : { background: "var(--card)", borderColor: "var(--border)" }
+      }>
       <div
         className="mx-auto max-w-6xl px-4 h-16 flex items-center gap-4"
         style={{ color: "var(--fg)" }}>
