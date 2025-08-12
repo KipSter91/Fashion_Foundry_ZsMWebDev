@@ -4,33 +4,25 @@
 :root,
 html.light {
   color-scheme: light;
-  --bg: #ffffff; /* white */
-  --fg: #1f2937; /* gray-800 */
-  --muted: #64748b; /* slate-500 */
-  --card: #ffffff;
-  --border: #e5e7eb; /* gray-200 */
-  --surface: #f8fafc; /* slate-50 */
-  --accent: #0ea5e9; /* sky-500 */
-  /* Banner (inverted vs base): light mode uses dark banner */
-  --banner-bg: #111827; /* slate-900 */
-  --banner-fg: #f9fafb; /* gray-50 */
-  --banner-border: #1f2937; /* gray-800 */
+  --bg: #fafeff; /* crisp azure white */
+  --fg: #1e293b; /* sharp slate */
+  --muted: #475569; /* steel gray */
+  --card: #f1f5f9; /* clean card */
+  --border: #cbd5e1; /* neutral border */
+  --surface: #e2e8f0; /* subtle surface */
+  --accent: #0891b2; /* true azure blue */
 }
 
 html.dark {
   color-scheme: dark;
-  /* Make layers more distinct for better contrast */
-  --bg: #0b1220; /* darker base */
-  --fg: #e9eef5; /* slightly brighter text for readability */
-  --muted: #b3bfd0; /* lighter muted text */
-  --card: #1f2937; /* gray-800: lighter than bg */
-  --border: #334155; /* slate-700: more visible separators */
-  --surface: #111827; /* slate-900: between bg and card */
-  --accent: #38bdf8; /* sky-400 */
-  /* Banner (inverted vs base): softer light instead of pure white */
-  --banner-bg: #f8fafc; /* slate-50 */
-  --banner-fg: #0f172a; /* slate-900 */
-  --banner-border: #cbd5e1; /* slate-300 */
+  /* Gentle dark theme - eye-friendly */
+  --bg: #1e2028; /* soft dark gray */
+  --fg: #e2e8f0; /* gentle light text */
+  --muted: #94a3b8; /* comfortable muted */
+  --card: #2a2d37; /* warm card background */
+  --border: #3f4451; /* subtle visible border */
+  --surface: #252831; /* soft surface layer */
+  --accent: #0891b2; /* matching azure accent */
 }
 
 body {

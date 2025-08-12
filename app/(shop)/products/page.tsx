@@ -1,5 +1,6 @@
 import { Container } from "@/components/ui/Container";
 import { ProductCard } from "@/components/shop/ProductCard";
+import { CategoryFilter } from "@/components/shop/CategoryFilter";
 import {
   fetchProductPreviews,
   fetchCategories,
@@ -115,37 +116,11 @@ export default async function ProductsPage({ searchParams }: Props) {
 
         {/* Category Filter */}
         {categories.length > 0 && (
-          <div className="mt-6 flex flex-wrap gap-2">
-            <Link
-              href="/products"
-              className={`px-4 py-2 rounded-full text-sm transition-colors ${
-                !category ? "text-white" : "hover:opacity-80"
-              }`}
-              style={{
-                background: !category ? "var(--accent)" : "var(--surface)",
-                color: !category ? "white" : "var(--fg)",
-              }}>
-              All Products
-            </Link>
-            {categories.map((cat) => {
-              const slug =
-                typeof cat.slug === "string" ? cat.slug : cat.slug.current;
-              const isActive = category === slug;
-              return (
-                <Link
-                  key={cat._id}
-                  href={`/products?category=${slug}`}
-                  className={`px-4 py-2 rounded-full text-sm transition-colors ${
-                    isActive ? "text-white" : "hover:opacity-80"
-                  }`}
-                  style={{
-                    background: isActive ? "var(--accent)" : "var(--surface)",
-                    color: isActive ? "white" : "var(--fg)",
-                  }}>
-                  {cat.title}
-                </Link>
-              );
-            })}
+          <div className="mt-6">
+            <CategoryFilter
+              categories={categories}
+              currentCategory={category}
+            />
           </div>
         )}
 

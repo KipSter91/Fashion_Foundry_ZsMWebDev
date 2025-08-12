@@ -8,6 +8,8 @@ import { useMemo, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { useLiveCart } from "@/lib/hooks/useLiveCart";
+import { ShoppingCart, ShoppingBag } from "lucide-react";
+import { motion } from "framer-motion";
 
 // banner type is provided by useLiveCart
 
@@ -45,16 +47,38 @@ export default function CartPage() {
   if (items.length === 0) {
     return (
       <Container>
-        <div className="py-12 text-center">
-          <h1 className="text-2xl font-semibold mb-4">Your Cart</h1>
+        <div className="py-16 text-center">
+          <div
+            className="mx-auto w-24 h-24 mb-8 rounded-full flex items-center justify-center"
+            style={{
+              background: "color-mix(in oklab, var(--accent) 10%, transparent)",
+            }}>
+            <ShoppingCart
+              size={40}
+              className="opacity-60"
+              style={{ color: "var(--accent)" }}
+            />
+          </div>
+
+          <h1 className="text-2xl font-semibold mb-3">Your Cart is Empty</h1>
           <p
-            className="text-lg mb-6"
+            className="text-lg mb-8 max-w-md mx-auto"
             style={{ color: "var(--muted)" }}>
-            Your cart is empty
+            Looks like you haven&apos;t added any items to your cart yet. Start
+            exploring our amazing products!
           </p>
-          <Link href="/products">
-            <Button>Continue Shopping</Button>
-          </Link>
+
+          <motion.div
+            whileHover={{ scale: 1.05 }}
+            whileTap={{ scale: 0.95 }}
+            transition={{ type: "spring", stiffness: 400, damping: 25 }}>
+            <Link href="/products">
+              <Button className="inline-flex items-center gap-2 px-6 py-3 text-base">
+                <ShoppingBag size={18} />
+                Start Shopping
+              </Button>
+            </Link>
+          </motion.div>
         </div>
       </Container>
     );

@@ -4,6 +4,7 @@ import "./globals.css";
 import ConditionalLayout from "@/components/ConditionalLayout";
 import { SanityLive } from "@/sanity/lib/live";
 import SaleBanner from "@/components/layout/SaleBanner";
+import { BackToTop } from "@/components/ui/BackToTop";
 import { headers } from "next/headers";
 
 const geistSans = Geist({
@@ -43,6 +44,7 @@ export default async function RootLayout({
           {children}
         </ConditionalLayout>
         {!isStudio && <SanityLive />}
+        {!isStudio && <BackToTop />}
       </body>
     </html>
   );
