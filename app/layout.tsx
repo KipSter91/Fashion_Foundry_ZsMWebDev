@@ -1,11 +1,10 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
-import { Providers } from "@/components/Providers";
-import Header from "@/components/layout/Header";
-import Footer from "@/components/layout/Footer";
+import ConditionalLayout from "@/components/ConditionalLayout";
 import { SanityLive } from "@/sanity/lib/live";
 import SaleBanner from "@/components/layout/SaleBanner";
+import { headers } from "next/headers";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -23,28 +22,27 @@ export const metadata: Metadata = {
     "Modern fashion storefront demo with Next.js, Clerk, Sanity, Stripe",
 };
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  const headersList = await headers();
+  const pathname = headersList.get("x-pathname") || "";
+  const isStudio = pathname.startsWith("/studio");
+
   return (
     <html
       lang="en"
       className="light"
       suppressHydrationWarning>
       <body
-        className={`${geistSans.variable} ${geistMono.variable} antialiased min-h-screen flex flex-col`}
+        className={`${geistSans.variable} ${geistMono.variable} antialiased min-h-screen ${isStudio ? "" : "flex flex-col"}`}
         suppressHydrationWarning>
-        <Providers>
-          {/* Global sale banner */}
-          {/* Server component: fetches active banner from Sanity */}
-          <SaleBanner />
-          <Header />
-          <main className="flex-1">{children}</main>
-          <Footer />
-          <SanityLive />
-        </Providers>
+        <ConditionalLayout saleBanner={!isStudio ? <SaleBanner /> : undefined}>
+          {children}
+        </ConditionalLayout>
+        {!isStudio && <SanityLive />}
       </body>
     </html>
   );
