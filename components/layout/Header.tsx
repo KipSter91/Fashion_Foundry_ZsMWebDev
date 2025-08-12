@@ -151,8 +151,12 @@ export default function Header() {
             onSubmit={(e) => {
               e.preventDefault();
               const q = term.trim();
-              if (q) router.push(`/products?q=${encodeURIComponent(q)}`);
-              else router.push("/products");
+              if (q) {
+                router.push(`/products?q=${encodeURIComponent(q)}`);
+                setTerm(""); // Clear search term after successful search
+              } else {
+                router.push("/products");
+              }
             }}
             className="w-full max-w-md">
             <div
@@ -340,8 +344,12 @@ export default function Header() {
                     e.preventDefault();
                     const q = term.trim();
                     setMobileOpen(false);
-                    if (q) router.push(`/products?q=${encodeURIComponent(q)}`);
-                    else router.push("/products");
+                    if (q) {
+                      router.push(`/products?q=${encodeURIComponent(q)}`);
+                      setTerm(""); // Clear search term after successful search
+                    } else {
+                      router.push("/products");
+                    }
                   }}>
                   <div
                     className="w-full flex items-center gap-2 rounded-md border px-3 py-2 text-sm"

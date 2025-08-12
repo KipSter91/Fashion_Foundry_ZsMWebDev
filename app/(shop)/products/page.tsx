@@ -8,6 +8,7 @@ import {
 } from "@/lib/sanity/queries";
 import { sanityFetch } from "@/sanity/lib/live";
 import Link from "next/link";
+import { Search, ShoppingBag, Package } from "lucide-react";
 
 interface Props {
   searchParams: Promise<{ category?: string; q?: string }>;
@@ -37,7 +38,7 @@ export default async function ProductsPage({ searchParams }: Props) {
   const categoryFilter = category
     ? ` && references(*[_type == "category" && slug.current == $categorySlug]._id)`
     : "";
-  const productsQuery = `*[${baseFilter}${categoryFilter}${searchFilter}] | order(_createdAt desc) {
+  const productsQuery = `*[${baseFilter}${categoryFilter}${searchFilter}] | order(title asc) {
       _id,
       title,
       slug,
@@ -133,7 +134,7 @@ export default async function ProductsPage({ searchParams }: Props) {
               return (
                 <Link
                   key={cat._id}
-                  href={`/products?category=${slug}${q ? `&q=${encodeURIComponent(q)}` : ""}`}
+                  href={`/products?category=${slug}`}
                   className={`px-4 py-2 rounded-full text-sm transition-colors ${
                     isActive ? "text-white" : "hover:opacity-80"
                   }`}
@@ -149,8 +150,53 @@ export default async function ProductsPage({ searchParams }: Props) {
         )}
 
         {data.length === 0 ? (
-          <div className="mt-12 text-center text-sm text-muted-foreground">
-            No products found.
+          <div className="mt-16 mb-8 text-center">
+            <div
+              className="mx-auto w-24 h-24 mb-6 rounded-full flex items-center justify-center"
+              style={{
+                background:
+                  "color-mix(in oklab, var(--accent) 10%, transparent)",
+              }}>
+              {q ? (
+                <Search
+                  size={40}
+                  className="opacity-60"
+                  style={{ color: "var(--accent)" }}
+                />
+              ) : (
+                <Package
+                  size={40}
+                  className="opacity-60"
+                  style={{ color: "var(--accent)" }}
+                />
+              )}
+            </div>
+            <h3 className="text-lg font-medium mb-2">
+              {q
+                ? `No results for "${q}"`
+                : category
+                  ? `No products in this category`
+                  : `No products available`}
+            </h3>
+            <p className="text-sm opacity-60 mb-6 max-w-md mx-auto">
+              {q
+                ? `Try searching with different keywords or browse our categories below.`
+                : category
+                  ? `This category is currently empty. Check back soon or explore other categories.`
+                  : `We're working on adding products. Please check back soon!`}
+            </p>
+            {(q || category) && (
+              <Link
+                href="/products"
+                className="inline-flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium transition-all hover:scale-105"
+                style={{
+                  background: "var(--accent)",
+                  color: "white",
+                }}>
+                <ShoppingBag size={16} />
+                Browse All Products
+              </Link>
+            )}
           </div>
         ) : (
           <div className="mt-8 grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">

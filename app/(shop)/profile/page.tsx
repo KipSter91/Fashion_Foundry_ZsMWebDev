@@ -9,6 +9,7 @@ import { Card } from "@/components/ui/Card";
 import { Button } from "@/components/ui/Button";
 import OrderCard from "@/components/shop/OrderCard";
 import { fetchUserOrders, type OrderDoc } from "@/lib/sanity/queries";
+import { ShoppingBag, Package2 } from "lucide-react";
 
 export default function ProfilePage() {
   const { user, isLoaded, isSignedIn } = useUser();
@@ -88,14 +89,29 @@ export default function ProfilePage() {
           </Card>
         ) : orders.length === 0 ? (
           <Card className="p-6">
-            <div className="text-center py-10">
-              <div className="text-6xl mb-4">📦</div>
-              <h3 className="text-lg font-medium mb-2">No Orders Yet</h3>
-              <p className="text-muted-foreground mb-6">
+            <div className="text-center py-12">
+              <div
+                className="mx-auto w-24 h-24 mb-6 rounded-full flex items-center justify-center"
+                style={{
+                  background:
+                    "color-mix(in oklab, var(--accent) 10%, transparent)",
+                }}>
+                <Package2
+                  size={40}
+                  className="opacity-60"
+                  style={{ color: "var(--accent)" }}
+                />
+              </div>
+              <h3 className="text-xl font-semibold mb-2">No Orders Yet</h3>
+              <p className="text-muted-foreground mb-8 max-w-md mx-auto">
                 Your order history will appear here after your first purchase.
+                Start exploring our amazing products!
               </p>
               <Link href="/products">
-                <Button>Start Shopping</Button>
+                <Button className="inline-flex items-center gap-2 px-6 py-3 rounded-lg font-medium transition-all hover:scale-105">
+                  <ShoppingBag size={18} />
+                  Start Shopping
+                </Button>
               </Link>
             </div>
           </Card>

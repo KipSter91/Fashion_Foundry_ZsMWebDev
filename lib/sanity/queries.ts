@@ -76,7 +76,7 @@ export async function fetchProductPreviews(
 
   if (categorySlug) {
     // Robust category filtering using references() by category slug
-    query = `*[_type == "product" && defined(slug.current) && (active == true || !defined(active)) && !(_id in path('drafts.**')) && references(*[_type == "category" && slug.current == $categorySlug]._id)] | order(_createdAt desc) {
+    query = `*[_type == "product" && defined(slug.current) && (active == true || !defined(active)) && !(_id in path('drafts.**')) && references(*[_type == "category" && slug.current == $categorySlug]._id)] | order(title asc) {
       _id,
       title,
       slug,
@@ -89,7 +89,7 @@ export async function fetchProductPreviews(
       "imageUrl": coalesce(mainImage.asset->url, images[0].asset->url)
     }`;
   } else {
-    query = `*[_type == "product" && defined(slug.current) && (active == true || !defined(active)) && !(_id in path('drafts.**'))] | order(_createdAt desc) {
+    query = `*[_type == "product" && defined(slug.current) && (active == true || !defined(active)) && !(_id in path('drafts.**'))] | order(title asc) {
       _id,
       title,
       slug,
