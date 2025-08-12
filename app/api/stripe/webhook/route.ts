@@ -9,11 +9,9 @@ import { getSanityWriteClient } from "@/lib/sanity/client";
 //  - Reconstruct items from expanded line_items (no need for cart_items metadata)
 //  - Apply coupon metadata fields if present
 export async function POST(req: NextRequest) {
-  console.log("🔥 WEBHOOK HIT - START"); // Debug log at the very beginning
   const signature = req.headers.get("stripe-signature");
   const webhookSecret = process.env.STRIPE_WEBHOOK_SECRET;
   if (!signature || !webhookSecret) {
-    console.log("🔥 WEBHOOK - Missing config");
     return new Response("Missing webhook config", { status: 400 });
   }
 
@@ -25,9 +23,6 @@ export async function POST(req: NextRequest) {
   let event: Stripe.Event;
   try {
     event = stripe.webhooks.constructEvent(rawBody, signature, webhookSecret);
-    console.log(
-      `[stripe-webhook] ✅ Event received: ${event.type} | ID: ${event.id}`
-    );
   } catch (err: unknown) {
     const msg = err instanceof Error ? err.message : "Invalid signature";
     console.error("[stripe-webhook] ❌ signature verification failed", msg);
@@ -36,9 +31,6 @@ export async function POST(req: NextRequest) {
 
   if (event.type === "checkout.session.completed") {
     const baseSession = event.data.object as Stripe.Checkout.Session;
-    console.log(
-      `[stripe-webhook] 🛒 Processing checkout session: ${baseSession.id}`
-    );
     try {
       const sanity = getSanityWriteClient();
       if (!sanity) return new Response("Sanity unavailable", { status: 500 });
@@ -49,9 +41,6 @@ export async function POST(req: NextRequest) {
         { sid: baseSession.id }
       );
       if (existing?._id) {
-        console.log(
-          `[stripe-webhook] ⚠️ Order already exists for session ${baseSession.id}, skipping`
-        );
         return new Response("ok");
       }
 
@@ -61,7 +50,6 @@ export async function POST(req: NextRequest) {
       });
 
       const lineItems = (session.line_items?.data || []) as Stripe.LineItem[];
-      console.log(`[stripe-webhook] 📦 Found ${lineItems.length} line items`);
 
       const items = lineItems
         .map((line) => {
@@ -82,11 +70,6 @@ export async function POST(req: NextRequest) {
           };
         })
         .filter((i) => i.sku);
-
-      console.log(
-        `[stripe-webhook] 🏷️ Processed ${items.length} valid items:`,
-        items.map((i) => `${i.sku} (qty: ${i.qty})`)
-      );
 
       const meta = session.metadata || {};
       const orderDoc = {
@@ -122,14 +105,8 @@ export async function POST(req: NextRequest) {
       } as const;
 
       const created = await sanity.create(orderDoc);
-      console.log(
-        `[stripe-webhook] ✅ Order created successfully: ${created._id}`
-      );
 
       // Decrement inventory (best-effort)
-      console.log(
-        `[stripe-webhook] 📉 Starting inventory updates for ${items.length} items`
-      );
       for (const it of items) {
         try {
           const product = it.productId
@@ -144,13 +121,6 @@ export async function POST(req: NextRequest) {
           if (product && typeof product.inventory === "number") {
             const newInv = Math.max(0, product.inventory - it.qty);
             await sanity.patch(product._id).set({ inventory: newInv }).commit();
-            console.log(
-              `[stripe-webhook] 📦 Updated inventory for ${it.sku}: ${product.inventory} → ${newInv}`
-            );
-          } else {
-            console.log(
-              `[stripe-webhook] ⚠️ Product not found or no inventory field: ${it.sku}`
-            );
           }
         } catch (e) {
           console.error(
@@ -160,9 +130,6 @@ export async function POST(req: NextRequest) {
         }
       }
 
-      console.log(
-        `[stripe-webhook] 🎉 Webhook processing completed successfully for session ${session.id}`
-      );
       return new Response(JSON.stringify({ ok: true, orderId: created._id }), {
         status: 200,
         headers: { "content-type": "application/json" },
@@ -174,13 +141,8 @@ export async function POST(req: NextRequest) {
       );
       return new Response("Webhook handler failed", { status: 500 });
     }
-  } else {
-    console.log(
-      `[stripe-webhook] ℹ️ Unhandled event type: ${event.type} (acknowledged)`
-    );
   }
 
   // Acknowledge unhandled events to prevent Stripe retries
-  console.log("🔥 WEBHOOK - END"); // Debug log at the very end
   return new Response("ok");
 }
