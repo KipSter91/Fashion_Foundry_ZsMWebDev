@@ -6,23 +6,12 @@ import Link from "next/link";
 
 export default function SuccessClient({ sessionId }: { sessionId?: string }) {
   const { clear } = useCart();
+
   useEffect(() => {
-    async function syncAndClear() {
-      if (sessionId) {
-        try {
-          await fetch("/api/orders/sync", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ session_id: sessionId }),
-          });
-        } catch (e) {
-          console.error("Order sync failed", e);
-        }
-      }
-      clear();
-    }
-    syncAndClear();
-  }, [clear, sessionId]);
+    // Clear cart after successful payment
+    // Order creation is handled by Stripe webhook automatically
+    clear();
+  }, [clear]); // sessionId removed from dependencies since we don't use it anymore
 
   return (
     <Container>

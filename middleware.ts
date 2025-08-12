@@ -1,6 +1,12 @@
 import { clerkMiddleware } from "@clerk/nextjs/server";
 
-export default clerkMiddleware();
+export default clerkMiddleware((auth, req) => {
+  // Skip authentication for Stripe webhook
+  if (req.nextUrl.pathname === "/api/stripe/webhook") {
+    return;
+  }
+  // Apply default auth for all other routes
+});
 
 export const config = {
   matcher: [
