@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { motion } from "framer-motion";
-import { ArrowRight, Sparkles, Zap, Heart } from "lucide-react";
+import { ArrowRight, Gem, Watch, ShoppingBag } from "lucide-react";
 
 export default function Home() {
   return (
@@ -42,9 +42,9 @@ export default function Home() {
               transition={{ duration: 0.8, delay: 0.2 }}
               className="mt-6 text-xl sm:text-2xl leading-relaxed max-w-3xl mx-auto"
               style={{ color: "var(--muted)" }}>
-              Where style meets innovation. Discover curated fashion that
-              defines your unique identity, crafted with passion and designed
-              for the modern trendsetter.
+              The ultimate destination for premium accessories. Discover
+              handcrafted bags, luxury watches, statement jewelry, and timeless
+              pieces that complete your perfect look.
             </motion.p>
 
             <motion.div
@@ -59,7 +59,7 @@ export default function Home() {
                   background: "var(--accent)",
                   color: "#0b1220",
                 }}>
-                Explore Collection
+                Explore Accessories
                 <ArrowRight
                   size={20}
                   className="group-hover:translate-x-1 transition-transform"
@@ -99,29 +99,29 @@ export default function Home() {
             <p
               className="mt-4 text-lg"
               style={{ color: "var(--muted)" }}>
-              More than fashion – it&apos;s a lifestyle revolution
+              Every accessory tells a story – let us help you tell yours
             </p>
           </motion.div>
 
           <div className="grid md:grid-cols-3 gap-8">
             {[
               {
-                icon: Sparkles,
-                title: "Curated Excellence",
+                icon: ShoppingBag,
+                title: "Premium Handbags",
                 description:
-                  "Hand-picked pieces from emerging designers and established brands, ensuring every item meets our high standards.",
+                  "Carefully curated collection of luxury handbags, from everyday essentials to statement pieces that elevate any outfit.",
               },
               {
-                icon: Zap,
-                title: "Trend-Forward",
+                icon: Watch,
+                title: "Luxury Timepieces",
                 description:
-                  "Stay ahead of the curve with our fashion-forward selections that define tomorrow's trends today.",
+                  "Discover exquisite watches that blend craftsmanship with contemporary design, perfect for every occasion.",
               },
               {
-                icon: Heart,
-                title: "Sustainable Fashion",
+                icon: Gem,
+                title: "Statement Jewelry",
                 description:
-                  "Committed to ethical practices and sustainable materials that look good and feel good for the planet.",
+                  "Handpicked jewelry pieces that add the perfect finishing touch, from delicate everyday wear to bold statement accessories.",
               },
             ].map((feature, index) => (
               <motion.div
@@ -167,14 +167,14 @@ export default function Home() {
             <h2
               className="text-3xl sm:text-4xl font-bold tracking-tight mb-6"
               style={{ color: "var(--fg)" }}>
-              Ready to Transform Your Wardrobe?
+              Ready to Complete Your Look?
             </h2>
             <p
               className="text-lg mb-10 max-w-2xl mx-auto"
               style={{ color: "var(--muted)" }}>
-              Join thousands of fashion enthusiasts who&apos;ve discovered their
-              perfect style with Fashion Foundry. Your journey to exceptional
-              fashion starts here.
+              Join thousands of style enthusiasts who&apos;ve discovered the
+              perfect accessories with Fashion Foundry. From handbags to
+              jewelry, find pieces that define your unique style.
             </p>
             <Link
               href="/products"

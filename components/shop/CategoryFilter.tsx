@@ -35,6 +35,21 @@ export function CategoryFilter({ categories, currentCategory }: Props) {
     return () => document.removeEventListener("mousedown", handleClickOutside);
   }, []);
 
+  // Shortened names for desktop display
+  const getShortenedName = (title: string) => {
+    const shortNames: { [key: string]: string } = {
+      "Bags & Backpacks": "Bags",
+      Jewelry: "Jewelry",
+      Sunglasses: "Sunglasses",
+      "Hats & Caps": "Hats",
+      "Scarves & Shawls": "Scarves",
+      Belts: "Belts",
+      Watches: "Watches",
+      "Wallets & Cardholders": "Wallets",
+    };
+    return shortNames[title] || title;
+  };
+
   const getCurrentCategoryTitle = () => {
     if (!currentCategory) return "All Categories";
     const cat = categories.find((c) => {
@@ -48,28 +63,28 @@ export function CategoryFilter({ categories, currentCategory }: Props) {
     <div
       className="relative"
       ref={dropdownRef}>
-      {/* Desktop: Show all buttons */}
-      <motion.div 
-        className="hidden lg:flex flex-wrap gap-2"
+      {/* Desktop: Flexible layout with shortened names */}
+      <motion.div
+        className="hidden lg:flex flex-wrap gap-3 justify-center"
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
-        transition={{ duration: 0.5 }}
-      >
+        transition={{ duration: 0.5 }}>
         <motion.div
           initial={{ opacity: 0, scale: 0.8 }}
           animate={{ opacity: 1, scale: 1 }}
           transition={{ duration: 0.4, delay: 0.1 }}
           whileHover={{ scale: 1.05, y: -2 }}
-          whileTap={{ scale: 0.98 }}
-        >
+          whileTap={{ scale: 0.98 }}>
           <Link
             href="/products"
-            className={`px-4 py-2 rounded-full text-sm font-medium transition-all shadow-sm ${
-              !currentCategory ? "text-white shadow-md" : "hover:opacity-80 hover:shadow-md"
+            className={`px-4 py-2 rounded-full text-sm font-medium transition-all shadow-sm text-center block ${
+              !currentCategory
+                ? "text-white shadow-md"
+                : "hover:opacity-80 hover:shadow-md"
             }`}
             style={{
-              background: !currentCategory 
-                ? "linear-gradient(135deg, var(--accent), color-mix(in oklab, var(--accent) 80%, #000))" 
+              background: !currentCategory
+                ? "linear-gradient(135deg, var(--accent), color-mix(in oklab, var(--accent) 80%, #000))"
                 : "var(--surface)",
               color: !currentCategory ? "white" : "var(--fg)",
               border: !currentCategory ? "none" : "1px solid var(--border)",
@@ -86,27 +101,28 @@ export function CategoryFilter({ categories, currentCategory }: Props) {
               key={cat._id}
               initial={{ opacity: 0, scale: 0.8 }}
               animate={{ opacity: 1, scale: 1 }}
-              transition={{ 
-                duration: 0.4, 
-                delay: 0.2 + (index * 0.1),
-                ease: "easeOut"
+              transition={{
+                duration: 0.4,
+                delay: 0.2 + index * 0.1,
+                ease: "easeOut",
               }}
               whileHover={{ scale: 1.05, y: -2 }}
-              whileTap={{ scale: 0.98 }}
-            >
+              whileTap={{ scale: 0.98 }}>
               <Link
                 href={`/products?category=${slug}`}
-                className={`px-4 py-2 rounded-full text-sm font-medium transition-all shadow-sm ${
-                  isActive ? "text-white shadow-md" : "hover:opacity-80 hover:shadow-md"
+                className={`px-4 py-2 rounded-full text-sm font-medium transition-all shadow-sm text-center block ${
+                  isActive
+                    ? "text-white shadow-md"
+                    : "hover:opacity-80 hover:shadow-md"
                 }`}
                 style={{
-                  background: isActive 
-                    ? "linear-gradient(135deg, var(--accent), color-mix(in oklab, var(--accent) 80%, #000))" 
+                  background: isActive
+                    ? "linear-gradient(135deg, var(--accent), color-mix(in oklab, var(--accent) 80%, #000))"
                     : "var(--surface)",
                   color: isActive ? "white" : "var(--fg)",
                   border: isActive ? "none" : "1px solid var(--border)",
                 }}>
-                {cat.title}
+                {getShortenedName(cat.title)}
               </Link>
             </motion.div>
           );
@@ -114,12 +130,11 @@ export function CategoryFilter({ categories, currentCategory }: Props) {
       </motion.div>
 
       {/* Mobile/Tablet: Show dropdown */}
-      <motion.div 
+      <motion.div
         className="lg:hidden"
         initial={{ opacity: 0, y: 10 }}
         animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.4, delay: 0.1 }}
-      >
+        transition={{ duration: 0.4, delay: 0.1 }}>
         <motion.button
           onClick={() => setIsOpen(!isOpen)}
           className="w-full flex items-center justify-between px-4 py-3 rounded-lg text-sm font-medium transition-colors"
@@ -129,13 +144,11 @@ export function CategoryFilter({ categories, currentCategory }: Props) {
             border: `1px solid var(--border)`,
           }}
           whileHover={{ scale: 1.02 }}
-          whileTap={{ scale: 0.98 }}
-        >
+          whileTap={{ scale: 0.98 }}>
           <span>{getCurrentCategoryTitle()}</span>
           <motion.div
             animate={{ rotate: isOpen ? 180 : 0 }}
-            transition={{ duration: 0.2 }}
-          >
+            transition={{ duration: 0.2 }}>
             <ChevronDown size={16} />
           </motion.div>
         </motion.button>
@@ -151,13 +164,11 @@ export function CategoryFilter({ categories, currentCategory }: Props) {
               initial={{ opacity: 0, y: -10, scale: 0.95 }}
               animate={{ opacity: 1, y: 0, scale: 1 }}
               exit={{ opacity: 0, y: -10, scale: 0.95 }}
-              transition={{ duration: 0.2, ease: "easeOut" }}
-            >
+              transition={{ duration: 0.2, ease: "easeOut" }}>
               <motion.div
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
-                transition={{ delay: 0.1 }}
-              >
+                transition={{ delay: 0.1 }}>
                 <Link
                   href="/products"
                   onClick={() => setIsOpen(false)}
@@ -180,8 +191,7 @@ export function CategoryFilter({ categories, currentCategory }: Props) {
                       key={cat._id}
                       initial={{ opacity: 0, x: -10 }}
                       animate={{ opacity: 1, x: 0 }}
-                      transition={{ delay: 0.05 * (index + 1) }}
-                    >
+                      transition={{ delay: 0.05 * (index + 1) }}>
                       <Link
                         href={`/products?category=${slug}`}
                         onClick={() => setIsOpen(false)}
