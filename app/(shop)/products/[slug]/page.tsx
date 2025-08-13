@@ -4,7 +4,7 @@ import { sanityFetch } from "@/sanity/lib/live";
 import { formatPrice } from "@/lib/utils/formatPrice";
 import { RichText } from "@/components/ui/RichText";
 import { AddToCartButton } from "@/components/cart/AddToCartButton";
-import Image from "next/image";
+import { ProductDetailClient } from "@/components/shop/ProductDetailClient";
 
 interface Props {
   params: Promise<{ slug: string }>;
@@ -57,44 +57,13 @@ export default async function ProductDetailPage({ params }: Props) {
         ) : (
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
             {/* Images Section */}
-            <div className="space-y-4">
-              <div
-                className="aspect-square overflow-hidden rounded-md flex items-center justify-center"
-                style={{ background: "var(--surface)" }}>
-                {product.imageUrl ? (
-                  <Image
-                    src={product.imageUrl}
-                    alt={product.title}
-                    width={800}
-                    height={800}
-                    quality={95}
-                    priority={true}
-                    className="h-full w-full object-contain"
-                  />
-                ) : null}
-              </div>
-
-              {/* Additional Images */}
-              {product.allImageUrls && product.allImageUrls.length > 1 && (
-                <div className="grid grid-cols-4 gap-2">
-                  {product.allImageUrls.slice(1, 5).map((url, index) => (
-                    <div
-                      key={index}
-                      className="aspect-square overflow-hidden rounded flex items-center justify-center"
-                      style={{ background: "var(--surface)" }}>
-                      <Image
-                        src={url}
-                        alt={`${product.title} ${index + 2}`}
-                        width={200}
-                        height={200}
-                        quality={90}
-                        className="h-full w-full object-contain"
-                      />
-                    </div>
-                  ))}
-                </div>
-              )}
-            </div>
+            <ProductDetailClient 
+              product={{
+                title: product.title,
+                imageUrl: product.imageUrl,
+                allImageUrls: product.allImageUrls
+              }} 
+            />
 
             {/* Product Details */}
             <div className="space-y-6">

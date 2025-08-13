@@ -3,6 +3,7 @@
 import { useState, useRef, useEffect } from "react";
 import Link from "next/link";
 import { ChevronDown, Check } from "lucide-react";
+import { motion, AnimatePresence } from "framer-motion";
 
 interface Category {
   _id: string;
@@ -48,100 +49,160 @@ export function CategoryFilter({ categories, currentCategory }: Props) {
       className="relative"
       ref={dropdownRef}>
       {/* Desktop: Show all buttons */}
-      <div className="hidden lg:flex flex-wrap gap-2">
-        <Link
-          href="/products"
-          className={`px-4 py-2 rounded-full text-sm transition-all hover:scale-105 ${
-            !currentCategory ? "text-white" : "hover:opacity-80"
-          }`}
-          style={{
-            background: !currentCategory ? "var(--accent)" : "var(--surface)",
-            color: !currentCategory ? "white" : "var(--fg)",
-          }}>
-          All Products
-        </Link>
-        {categories.map((cat) => {
+      <motion.div 
+        className="hidden lg:flex flex-wrap gap-2"
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        transition={{ duration: 0.5 }}
+      >
+        <motion.div
+          initial={{ opacity: 0, scale: 0.8 }}
+          animate={{ opacity: 1, scale: 1 }}
+          transition={{ duration: 0.4, delay: 0.1 }}
+          whileHover={{ scale: 1.05, y: -2 }}
+          whileTap={{ scale: 0.98 }}
+        >
+          <Link
+            href="/products"
+            className={`px-4 py-2 rounded-full text-sm font-medium transition-all shadow-sm ${
+              !currentCategory ? "text-white shadow-md" : "hover:opacity-80 hover:shadow-md"
+            }`}
+            style={{
+              background: !currentCategory 
+                ? "linear-gradient(135deg, var(--accent), color-mix(in oklab, var(--accent) 80%, #000))" 
+                : "var(--surface)",
+              color: !currentCategory ? "white" : "var(--fg)",
+              border: !currentCategory ? "none" : "1px solid var(--border)",
+            }}>
+            All Products
+          </Link>
+        </motion.div>
+        {categories.map((cat, index) => {
           const slug =
             typeof cat.slug === "string" ? cat.slug : cat.slug.current;
           const isActive = currentCategory === slug;
           return (
-            <Link
+            <motion.div
               key={cat._id}
-              href={`/products?category=${slug}`}
-              className={`px-4 py-2 rounded-full text-sm transition-all hover:scale-105 ${
-                isActive ? "text-white" : "hover:opacity-80"
-              }`}
-              style={{
-                background: isActive ? "var(--accent)" : "var(--surface)",
-                color: isActive ? "white" : "var(--fg)",
-              }}>
-              {cat.title}
-            </Link>
+              initial={{ opacity: 0, scale: 0.8 }}
+              animate={{ opacity: 1, scale: 1 }}
+              transition={{ 
+                duration: 0.4, 
+                delay: 0.2 + (index * 0.1),
+                ease: "easeOut"
+              }}
+              whileHover={{ scale: 1.05, y: -2 }}
+              whileTap={{ scale: 0.98 }}
+            >
+              <Link
+                href={`/products?category=${slug}`}
+                className={`px-4 py-2 rounded-full text-sm font-medium transition-all shadow-sm ${
+                  isActive ? "text-white shadow-md" : "hover:opacity-80 hover:shadow-md"
+                }`}
+                style={{
+                  background: isActive 
+                    ? "linear-gradient(135deg, var(--accent), color-mix(in oklab, var(--accent) 80%, #000))" 
+                    : "var(--surface)",
+                  color: isActive ? "white" : "var(--fg)",
+                  border: isActive ? "none" : "1px solid var(--border)",
+                }}>
+                {cat.title}
+              </Link>
+            </motion.div>
           );
         })}
-      </div>
+      </motion.div>
 
       {/* Mobile/Tablet: Show dropdown */}
-      <div className="lg:hidden">
-        <button
+      <motion.div 
+        className="lg:hidden"
+        initial={{ opacity: 0, y: 10 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.4, delay: 0.1 }}
+      >
+        <motion.button
           onClick={() => setIsOpen(!isOpen)}
           className="w-full flex items-center justify-between px-4 py-3 rounded-lg text-sm font-medium transition-colors"
           style={{
             background: "var(--surface)",
             color: "var(--fg)",
             border: `1px solid var(--border)`,
-          }}>
+          }}
+          whileHover={{ scale: 1.02 }}
+          whileTap={{ scale: 0.98 }}
+        >
           <span>{getCurrentCategoryTitle()}</span>
-          <ChevronDown
-            size={16}
-            className={`transition-transform ${isOpen ? "rotate-180" : ""}`}
-          />
-        </button>
+          <motion.div
+            animate={{ rotate: isOpen ? 180 : 0 }}
+            transition={{ duration: 0.2 }}
+          >
+            <ChevronDown size={16} />
+          </motion.div>
+        </motion.button>
 
-        {isOpen && (
-          <div
-            className="absolute top-full left-0 right-0 mt-1 py-2 rounded-lg shadow-lg border z-50 max-h-64 overflow-y-auto"
-            style={{
-              background: "var(--card)",
-              borderColor: "var(--border)",
-            }}>
-            <Link
-              href="/products"
-              onClick={() => setIsOpen(false)}
-              className="flex items-center justify-between px-4 py-2 text-sm hover:opacity-80 transition-opacity"
-              style={{ color: "var(--fg)" }}>
-              <span>All Products</span>
-              {!currentCategory && (
-                <Check
-                  size={16}
-                  style={{ color: "var(--accent)" }}
-                />
-              )}
-            </Link>
-            {categories.map((cat) => {
-              const slug =
-                typeof cat.slug === "string" ? cat.slug : cat.slug.current;
-              const isActive = currentCategory === slug;
-              return (
+        <AnimatePresence>
+          {isOpen && (
+            <motion.div
+              className="absolute top-full left-0 right-0 mt-1 py-2 rounded-lg shadow-lg border z-50 max-h-64 overflow-y-auto scrollbar-hide"
+              style={{
+                background: "var(--card)",
+                borderColor: "var(--border)",
+              }}
+              initial={{ opacity: 0, y: -10, scale: 0.95 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              exit={{ opacity: 0, y: -10, scale: 0.95 }}
+              transition={{ duration: 0.2, ease: "easeOut" }}
+            >
+              <motion.div
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                transition={{ delay: 0.1 }}
+              >
                 <Link
-                  key={cat._id}
-                  href={`/products?category=${slug}`}
+                  href="/products"
                   onClick={() => setIsOpen(false)}
                   className="flex items-center justify-between px-4 py-2 text-sm hover:opacity-80 transition-opacity"
                   style={{ color: "var(--fg)" }}>
-                  <span>{cat.title}</span>
-                  {isActive && (
+                  <span>All Products</span>
+                  {!currentCategory && (
                     <Check
                       size={16}
                       style={{ color: "var(--accent)" }}
                     />
                   )}
                 </Link>
-              );
-            })}
-          </div>
-        )}
-      </div>
+                {categories.map((cat, index) => {
+                  const slug =
+                    typeof cat.slug === "string" ? cat.slug : cat.slug.current;
+                  const isActive = currentCategory === slug;
+                  return (
+                    <motion.div
+                      key={cat._id}
+                      initial={{ opacity: 0, x: -10 }}
+                      animate={{ opacity: 1, x: 0 }}
+                      transition={{ delay: 0.05 * (index + 1) }}
+                    >
+                      <Link
+                        href={`/products?category=${slug}`}
+                        onClick={() => setIsOpen(false)}
+                        className="flex items-center justify-between px-4 py-2 text-sm hover:opacity-80 transition-opacity"
+                        style={{ color: "var(--fg)" }}>
+                        <span>{cat.title}</span>
+                        {isActive && (
+                          <Check
+                            size={16}
+                            style={{ color: "var(--accent)" }}
+                          />
+                        )}
+                      </Link>
+                    </motion.div>
+                  );
+                })}
+              </motion.div>
+            </motion.div>
+          )}
+        </AnimatePresence>
+      </motion.div>
     </div>
   );
 }

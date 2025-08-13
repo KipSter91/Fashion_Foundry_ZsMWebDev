@@ -13,6 +13,15 @@ html.light {
   --accent: #0891b2; /* true azure blue */
 }
 
+/* Line clamp utility */
+.line-clamp-2 {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
 html.dark {
   color-scheme: dark;
   /* Gentle dark theme - eye-friendly */
@@ -147,4 +156,13 @@ html.theme-transition * {
   html.theme-transition * {
     transition: none !important;
   }
+}
+
+/* Hide scrollbar utility */
+.scrollbar-hide {
+  -ms-overflow-style: none;  /* Internet Explorer 10+ */
+  scrollbar-width: none;  /* Firefox */
+}
+.scrollbar-hide::-webkit-scrollbar { 
+  display: none;  /* Safari and Chrome */
 }

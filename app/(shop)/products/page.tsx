@@ -1,6 +1,5 @@
 import { Container } from "@/components/ui/Container";
-import { ProductCard } from "@/components/shop/ProductCard";
-import { CategoryFilter } from "@/components/shop/CategoryFilter";
+import { ProductsPageClient } from "@/components/shop/ProductsPageClient";
 import {
   fetchProductPreviews,
   fetchCategories,
@@ -112,18 +111,6 @@ export default async function ProductsPage({ searchParams }: Props) {
   return (
     <Container>
       <div className="py-12">
-        <h1 className="text-2xl font-semibold">Products</h1>
-
-        {/* Category Filter */}
-        {categories.length > 0 && (
-          <div className="mt-6">
-            <CategoryFilter
-              categories={categories}
-              currentCategory={category}
-            />
-          </div>
-        )}
-
         {data.length === 0 ? (
           <div className="mt-16 mb-8 text-center">
             <div
@@ -174,14 +161,11 @@ export default async function ProductsPage({ searchParams }: Props) {
             )}
           </div>
         ) : (
-          <div className="mt-8 grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
-            {data.map((p) => (
-              <ProductCard
-                key={p.slug}
-                p={p}
-              />
-            ))}
-          </div>
+          <ProductsPageClient 
+            products={data} 
+            categories={categories}
+            currentCategory={category}
+          />
         )}
       </div>
     </Container>
