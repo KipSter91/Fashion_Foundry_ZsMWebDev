@@ -216,8 +216,13 @@ export default function Header() {
                 initial={{ scale: 0, y: -4, opacity: 0 }}
                 animate={{ scale: 1, y: 0, opacity: 1 }}
                 transition={{ type: "spring", stiffness: 300, damping: 20 }}
-                className="absolute -top-2 -right-2 bg-red-500 text-white text-xs rounded-full w-5 h-5 flex items-center justify-center font-medium">
-                {cartItemCount > 99 ? "99+" : cartItemCount}
+                className="absolute -top-1.5 -right-1.5 text-white text-[10px] rounded-full w-4 h-4 flex items-center justify-center font-medium border border-white/20"
+                style={{
+                  background: "var(--accent)",
+                  fontSize: "10px",
+                  lineHeight: "1"
+                }}>
+                {cartItemCount > 9 ? "9+" : cartItemCount}
               </motion.span>
             )}
           </motion.div>
