@@ -1,10 +1,8 @@
 import { Container } from "@/components/ui/Container";
 import { fetchProductBySlug, type ProductDetail } from "@/lib/sanity/queries";
 import { sanityFetch } from "@/sanity/lib/live";
-import { formatPrice } from "@/lib/utils/formatPrice";
-import { RichText } from "@/components/ui/RichText";
-import { AddToCartButton } from "@/components/cart/AddToCartButton";
 import { ProductDetailClient } from "@/components/shop/ProductDetailClient";
+import { ProductInfoClient } from "@/components/shop/ProductInfoClient";
 
 interface Props {
   params: Promise<{ slug: string }>;
@@ -66,138 +64,7 @@ export default async function ProductDetailPage({ params }: Props) {
             />
 
             {/* Product Details */}
-            <div className="space-y-6">
-              <div>
-                <h1
-                  className="text-2xl font-semibold"
-                  style={{ color: "var(--fg)" }}>
-                  {product.title}
-                </h1>
-
-                {product.sku && (
-                  <div
-                    className="mt-1 text-sm"
-                    style={{ color: "var(--muted)" }}>
-                    SKU: {product.sku}
-                  </div>
-                )}
-
-                <div className="mt-3 flex items-center gap-3">
-                  <span className="text-2xl font-bold tabular-nums">
-                    {formatPrice(
-                      product.priceCents ??
-                        Math.round((product.price ?? 0) * 100)
-                    )}
-                  </span>
-                  {product.compareAtCents &&
-                    product.compareAtCents > (product.priceCents ?? 0) && (
-                      <>
-                        <span className="text-lg line-through opacity-60 tabular-nums">
-                          {formatPrice(product.compareAtCents)}
-                        </span>
-                        <span
-                          className="text-sm px-2 py-1 rounded"
-                          style={{
-                            background: "var(--accent)",
-                            color: "white",
-                          }}>
-                          -
-                          {Math.round(
-                            ((product.compareAtCents -
-                              (product.priceCents ?? 0)) /
-                              product.compareAtCents) *
-                              100
-                          )}
-                          %
-                        </span>
-                      </>
-                    )}
-                </div>
-              </div>
-
-              {/* Categories */}
-              {product.categories && product.categories.length > 0 && (
-                <div>
-                  <h3
-                    className="text-sm font-medium mb-2"
-                    style={{ color: "var(--fg)" }}>
-                    Categories
-                  </h3>
-                  <div className="flex flex-wrap gap-2">
-                    {(
-                      product.categories as Array<{
-                        _id: string;
-                        title: string;
-                      }>
-                    ).map((cat) => (
-                      <span
-                        key={cat._id}
-                        className="px-3 py-1 rounded-full text-sm"
-                        style={{
-                          background: "var(--surface)",
-                          color: "var(--fg)",
-                        }}>
-                        {cat.title}
-                      </span>
-                    ))}
-                  </div>
-                </div>
-              )}
-
-              {/* Inventory Status */}
-              {typeof product.inventory === "number" && (
-                <div>
-                  {product.inventory === 0 ? (
-                    <div
-                      className="text-sm"
-                      style={{ color: "var(--accent)" }}>
-                      ❌ Out of stock
-                    </div>
-                  ) : product.inventory <= 5 ? (
-                    <div
-                      className="text-sm"
-                      style={{ color: "var(--accent)" }}>
-                      ⚠️ Only {product.inventory as number} left in stock
-                    </div>
-                  ) : (
-                    <div
-                      className="text-sm"
-                      style={{ color: "var(--muted)" }}>
-                      ✅ In stock
-                    </div>
-                  )}
-                </div>
-              )}
-
-              {/* Add to Cart */}
-              <AddToCartButton
-                product={{
-                  sku: product.sku || `product-${product._id}`,
-                  productId: product._id,
-                  displaySku: product.sku || undefined,
-                  title: product.title,
-                  price: product.priceCents,
-                  inventory: product.inventory,
-                  imageUrl: product.imageUrl,
-                  slug:
-                    typeof product.slug === "string"
-                      ? product.slug
-                      : product.slug?.current || "",
-                }}
-              />
-
-              {/* Description */}
-              {product.description && (
-                <div>
-                  <h3
-                    className="text-lg font-medium mb-3"
-                    style={{ color: "var(--fg)" }}>
-                    Description
-                  </h3>
-                  <RichText value={product.description} />
-                </div>
-              )}
-            </div>
+            <ProductInfoClient product={product} />
           </div>
         )}
       </div>
