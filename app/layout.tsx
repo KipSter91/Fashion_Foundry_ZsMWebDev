@@ -21,6 +21,11 @@ export const metadata: Metadata = {
   title: "Fashion Foundry",
   description:
     "Modern fashion storefront demo with Next.js, Clerk, Sanity, Stripe",
+  icons: {
+    icon: "/logo_black.png",
+    shortcut: "/logo_black.png",
+    apple: "/logo_black.png",
+  },
 };
 
 export default async function RootLayout({

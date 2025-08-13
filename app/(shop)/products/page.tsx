@@ -1,3 +1,5 @@
+export const revalidate = 60; // ISR: refresh products listing at most once per minute
+
 import { Container } from "@/components/ui/Container";
 import { ProductsPageClient } from "@/components/shop/ProductsPageClient";
 import {
@@ -7,8 +9,9 @@ import {
   type CategoryDoc,
 } from "@/lib/sanity/queries";
 import { sanityFetch } from "@/sanity/lib/live";
-import Link from "next/link";
-import { Search, ShoppingBag, Package } from "lucide-react";
+import { notFound } from "next/navigation";
+// Icons now handled inside EmptyProductsState
+import { EmptyProductsState } from "@/components/shop/EmptyProductsState";
 
 interface Props {
   searchParams: Promise<{ category?: string; q?: string }>;
@@ -17,7 +20,7 @@ interface Props {
 // No mock data; rely on Sanity content only
 
 export default async function ProductsPage({ searchParams }: Props) {
-  const { category, q } = await searchParams;
+  const { category, q } = await searchParams; // Await to avoid Next.js sync dynamic API warning
   // Prefer Sanity Live for immediate updates; fallback to existing helpers on error
   let items: Array<{
     slug: string;
@@ -108,61 +111,28 @@ export default async function ProductsPage({ searchParams }: Props) {
   }
   const data = items;
 
+  // If a category slug is provided but does not exist at all, show 404 instead of generic empty state.
+  if (category) {
+    const hasCategory = categories.some(
+      (c) =>
+        (typeof c.slug === "string" ? c.slug : c.slug?.current) === category
+    );
+    if (!hasCategory) {
+      notFound();
+    }
+  }
+
   return (
     <Container>
       <div className="py-12">
         {data.length === 0 ? (
-          <div className="mt-16 mb-8 text-center">
-            <div
-              className="mx-auto w-24 h-24 mb-6 rounded-full flex items-center justify-center"
-              style={{
-                background:
-                  "color-mix(in oklab, var(--accent) 10%, transparent)",
-              }}>
-              {q ? (
-                <Search
-                  size={40}
-                  className="opacity-60"
-                  style={{ color: "var(--accent)" }}
-                />
-              ) : (
-                <Package
-                  size={40}
-                  className="opacity-60"
-                  style={{ color: "var(--accent)" }}
-                />
-              )}
-            </div>
-            <h3 className="text-lg font-medium mb-2">
-              {q
-                ? `No results for "${q}"`
-                : category
-                  ? `No products in this category`
-                  : `No products available`}
-            </h3>
-            <p className="text-sm opacity-60 mb-6 max-w-md mx-auto">
-              {q
-                ? `Try searching with different keywords or browse our categories below.`
-                : category
-                  ? `This category is currently empty. Check back soon or explore other categories.`
-                  : `We're working on adding products. Please check back soon!`}
-            </p>
-            {(q || category) && (
-              <Link
-                href="/products"
-                className="inline-flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium transition-all hover:scale-105"
-                style={{
-                  background: "var(--accent)",
-                  color: "white",
-                }}>
-                <ShoppingBag size={16} />
-                Browse All Products
-              </Link>
-            )}
-          </div>
+          <EmptyProductsState
+            q={q}
+            category={category}
+          />
         ) : (
-          <ProductsPageClient 
-            products={data} 
+          <ProductsPageClient
+            products={data}
             categories={categories}
             currentCategory={category}
           />

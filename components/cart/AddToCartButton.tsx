@@ -3,6 +3,7 @@ import { useState } from "react";
 import { useCart, type CartItem } from "@/store/cart";
 import { motion } from "framer-motion";
 import { ShoppingCart, Plus, Minus, Check } from "lucide-react";
+import { Button } from "@/components/ui/Button";
 
 interface Props {
   product: {
@@ -67,16 +68,14 @@ export function AddToCartButton({ product }: Props) {
       <motion.div
         className="w-full"
         initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-      >
+        animate={{ opacity: 1 }}>
         <div
           className="w-full px-4 py-2 rounded-lg text-center font-medium border border-dashed text-sm"
           style={{
             borderColor: "#dc2626",
             background: "color-mix(in oklab, #dc2626 5%, transparent)",
-            color: "#dc2626"
-          }}
-        >
+            color: "#dc2626",
+          }}>
           Out of Stock
         </div>
       </motion.div>
@@ -84,115 +83,111 @@ export function AddToCartButton({ product }: Props) {
   }
 
   return (
-    <motion.div 
-      className="space-y-3"
+    <motion.div
+      className="space-y-4"
       initial={{ opacity: 0, y: 20 }}
       animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.4 }}
-    >
-      {/* Quantity Selector */}
+      transition={{ duration: 0.4 }}>
+      {/* Quantity Selector (cart-aligned style) */}
       <div className="space-y-2">
-        <label className="text-xs font-medium opacity-60">
-          Quantity
-        </label>
+        <label className="text-xs font-medium opacity-60">Quantity</label>
         <div className="flex items-center gap-2">
           <div
-            className="flex items-center rounded-lg border overflow-hidden bg-white/50 backdrop-blur-sm"
+            className="flex items-center gap-1 rounded-lg p-1"
             style={{
-              borderColor: "var(--border)",
-            }}
-          >
+              background: "var(--surface)",
+              border: "1px solid var(--border)",
+            }}>
             <motion.button
               onClick={() => setQuantity(Math.max(1, quantity - 1))}
               disabled={quantity <= 1}
-              className="w-8 h-8 flex items-center justify-center hover:bg-black/5 disabled:opacity-30 transition-all"
-              whileHover={{ scale: 1.1 }}
-              whileTap={{ scale: 0.9 }}
-            >
-              <Minus size={12} />
+              className="w-7 h-7 rounded flex items-center justify-center text-sm font-bold transition-all duration-200 disabled:opacity-40"
+              style={{ color: "var(--muted)" }}
+              whileHover={{
+                scale: 1.1,
+                backgroundColor:
+                  "color-mix(in oklab, var(--accent) 10%, transparent)",
+                color: "var(--accent)",
+              }}
+              whileTap={{ scale: 0.9 }}>
+              <Minus size={14} />
             </motion.button>
-            
-            <div
-              className="w-10 h-8 flex items-center justify-center text-sm font-bold tabular-nums"
-              style={{ color: "var(--fg)" }}
-            >
+            <motion.span
+              className="w-8 text-center font-medium text-sm"
+              key={quantity}
+              initial={{ scale: 1.2, opacity: 0.6 }}
+              animate={{ scale: 1, opacity: 1 }}
+              transition={{ duration: 0.2 }}>
               {quantity}
-            </div>
-            
+            </motion.span>
             <motion.button
               onClick={() => setQuantity(Math.min(maxQuantity, quantity + 1))}
               disabled={quantity >= maxQuantity}
-              className="w-8 h-8 flex items-center justify-center hover:bg-black/5 disabled:opacity-30 transition-all"
-              whileHover={{ scale: 1.1 }}
-              whileTap={{ scale: 0.9 }}
-            >
-              <Plus size={12} />
+              className="w-7 h-7 rounded flex items-center justify-center text-sm font-bold transition-all duration-200 disabled:opacity-40"
+              style={{ color: "var(--muted)" }}
+              whileHover={{
+                scale: 1.1,
+                backgroundColor:
+                  "color-mix(in oklab, var(--accent) 10%, transparent)",
+                color: "var(--accent)",
+              }}
+              whileTap={{ scale: 0.9 }}>
+              <Plus size={14} />
             </motion.button>
           </div>
-          
-          {/* Max quantity info */}
-          {product.inventory && product.inventory > 0 && product.inventory <= 10 && (
-            <span className="text-xs opacity-40 ml-1">
-              (max {Math.min(product.inventory, 99)})
-            </span>
-          )}
+          {product.inventory &&
+            product.inventory > 0 &&
+            product.inventory <= 10 && (
+              <span className="text-xs opacity-40 ml-1">
+                (max {Math.min(product.inventory, 99)})
+              </span>
+            )}
         </div>
       </div>
 
-      {/* Cart Info */}
       {currentInCart > 0 && (
         <motion.div
           className="text-xs px-2 py-1 rounded text-center"
           style={{
             background: "color-mix(in oklab, var(--accent) 10%, transparent)",
-            color: "var(--accent)"
+            color: "var(--accent)",
           }}
           initial={{ opacity: 0, scale: 0.9 }}
-          animate={{ opacity: 1, scale: 1 }}
-        >
+          animate={{ opacity: 1, scale: 1 }}>
           {currentInCart} in cart
         </motion.div>
       )}
 
-      {/* Add to Cart Button */}
-      <motion.button
-        onClick={handleAddToCart}
-        disabled={isAdding || quantity <= 0}
-        className="w-full px-4 py-3 rounded-lg font-medium text-white transition-all flex items-center justify-center gap-2 shadow-md hover:shadow-lg text-sm"
-        style={{
-          background: justAdded 
-            ? "#059669" 
-            : "linear-gradient(135deg, var(--accent), color-mix(in oklab, var(--accent) 80%, #000))"
-        }}
-        whileHover={{ scale: 1.01, y: -1 }}
-        whileTap={{ scale: 0.99 }}
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        transition={{ delay: 0.2 }}
-      >
-        {isAdding ? (
-          <motion.div
-            animate={{ rotate: 360 }}
-            transition={{ duration: 1, repeat: Infinity, ease: "linear" }}
-          >
+      <motion.div
+        whileHover={{ scale: 1.05, y: -2 }}
+        whileTap={{ scale: 0.95 }}>
+        <Button
+          onClick={handleAddToCart}
+          size="lg"
+          className="w-full justify-center"
+          style={justAdded ? { background: "#059669" } : undefined}
+          disabled={isAdding || quantity <= 0}>
+          {isAdding ? (
+            <motion.div
+              animate={{ rotate: 360 }}
+              transition={{ duration: 1, repeat: Infinity, ease: "linear" }}>
+              <ShoppingCart size={16} />
+            </motion.div>
+          ) : justAdded ? (
+            <motion.div
+              initial={{ scale: 0 }}
+              animate={{ scale: 1 }}
+              transition={{ type: "spring", stiffness: 500 }}>
+              <Check size={16} />
+            </motion.div>
+          ) : (
             <ShoppingCart size={16} />
-          </motion.div>
-        ) : justAdded ? (
-          <motion.div
-            initial={{ scale: 0 }}
-            animate={{ scale: 1 }}
-            transition={{ type: "spring", stiffness: 500 }}
-          >
-            <Check size={16} />
-          </motion.div>
-        ) : (
-          <ShoppingCart size={16} />
-        )}
-        
-        <span>
-          {isAdding ? "Adding..." : justAdded ? "Added!" : "Add to Cart"}
-        </span>
-      </motion.button>
+          )}
+          <span>
+            {isAdding ? "Adding..." : justAdded ? "Added!" : "Add to Cart"}
+          </span>
+        </Button>
+      </motion.div>
     </motion.div>
   );
 }

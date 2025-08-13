@@ -1,15 +1,19 @@
+export const revalidate = 120; // ISR: product detail revalidates every 2 minutes
+
 import { Container } from "@/components/ui/Container";
 import { fetchProductBySlug, type ProductDetail } from "@/lib/sanity/queries";
 import { sanityFetch } from "@/sanity/lib/live";
 import { ProductDetailClient } from "@/components/shop/ProductDetailClient";
 import { ProductInfoClient } from "@/components/shop/ProductInfoClient";
+import { BackButton } from "@/components/ui/BackButton";
+import { notFound } from "next/navigation";
 
 interface Props {
-  params: Promise<{ slug: string }>;
+  params: Promise<{ slug: string }>; // Next.js supplies params as a Promise in this setup
 }
 
 export default async function ProductDetailPage({ params }: Props) {
-  const { slug } = await params;
+  const { slug } = await params; // Await to satisfy Next.js dynamic route requirement
   // Prefer live-enabled fetch; fallback to helper on error
   let product: ProductDetail | null = null;
   const productQuery = `*[_type == "product" && slug.current == $slug && !(_id in path('drafts.**'))][0]{
@@ -40,33 +44,25 @@ export default async function ProductDetailPage({ params }: Props) {
   } catch {
     product = await fetchProductBySlug(slug);
   }
+  // If product missing (or inactive) show 404 page
+  if (!product || product.active === false) {
+    notFound();
+  }
+
   return (
     <Container>
       <div className="py-12">
-        {!product ? (
-          <>
-            <h1 className="text-2xl font-semibold">Product: {slug}</h1>
-            <p
-              className="mt-2"
-              style={{ color: "var(--muted)" }}>
-              Product details will load from Sanity once configured.
-            </p>
-          </>
-        ) : (
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
-            {/* Images Section */}
-            <ProductDetailClient 
-              product={{
-                title: product.title,
-                imageUrl: product.imageUrl,
-                allImageUrls: product.allImageUrls
-              }} 
-            />
-
-            {/* Product Details */}
-            <ProductInfoClient product={product} />
-          </div>
-        )}
+        <BackButton className="mb-6" />
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
+          <ProductDetailClient
+            product={{
+              title: product.title,
+              imageUrl: product.imageUrl,
+              allImageUrls: product.allImageUrls,
+            }}
+          />
+          <ProductInfoClient product={product} />
+        </div>
       </div>
     </Container>
   );

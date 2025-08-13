@@ -1,10 +1,9 @@
 "use client";
 
-import Link from "next/link";
 import { motion } from "framer-motion";
 import { Container } from "@/components/ui/Container";
-import { Button } from "@/components/ui/Button";
 import { ArrowRight, ExternalLink } from "lucide-react";
+import { Button } from "@/components/ui/Button";
 
 export default function ContactPage() {
   return (
@@ -53,39 +52,41 @@ export default function ContactPage() {
             from concept to deployment.
           </p>
           <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
-            <Link
-              href="https://zsoltmarku.com/pricing"
-              target="_blank"
-              rel="noopener noreferrer">
-              <motion.div
-                whileHover={{ scale: 1.05 }}
-                transition={{ duration: 0.2 }}
-                className="group">
-                <Button className="min-w-48 flex items-center gap-2">
-                  View pricing & details
-                  <ExternalLink
-                    size={16}
-                    className="group-hover:translate-x-0.5 transition-transform"
-                  />
-                </Button>
-              </motion.div>
-            </Link>
-            <Link href="/">
-              <motion.div
-                whileHover={{ scale: 1.05 }}
-                transition={{ duration: 0.2 }}
-                className="group">
-                <Button
-                  variant="secondary"
-                  className="min-w-48 flex items-center gap-2">
-                  Back to demo
-                  <ArrowRight
-                    size={16}
-                    className="group-hover:translate-x-1 transition-transform"
-                  />
-                </Button>
-              </motion.div>
-            </Link>
+            <motion.div
+              whileHover={{ scale: 1.05, y: -2 }}
+              whileTap={{ scale: 0.95 }}
+              transition={{ duration: 0.2 }}
+              className="group">
+              <Button
+                href="https://zsoltmarku.com/pricing"
+                target="_blank"
+                rel="noopener noreferrer"
+                size="lg"
+                className="min-w-48 group">
+                View pricing & details
+                <ExternalLink
+                  size={16}
+                  className="group-hover:translate-x-0.5 transition-transform"
+                />
+              </Button>
+            </motion.div>
+            <motion.div
+              whileHover={{ scale: 1.05, y: -2 }}
+              whileTap={{ scale: 0.95 }}
+              transition={{ duration: 0.2 }}
+              className="group">
+              <Button
+                href="/"
+                variant="secondary"
+                size="lg"
+                className="min-w-48 group">
+                Back to demo
+                <ArrowRight
+                  size={16}
+                  className="group-hover:translate-x-1 transition-transform"
+                />
+              </Button>
+            </motion.div>
           </div>
         </motion.div>
 
@@ -171,23 +172,24 @@ export default function ContactPage() {
             Get transparent pricing, timeline estimates, and project details.
           </p>
           <div className="flex justify-center">
-            <Link
-              href="https://zsoltmarku.com/contact"
-              target="_blank"
-              rel="noopener noreferrer">
-              <motion.div
-                whileHover={{ scale: 1.05 }}
-                transition={{ duration: 0.2 }}
-                className="group">
-                <Button className="min-w-48 flex items-center gap-2">
-                  Get your quote
-                  <ExternalLink
-                    size={16}
-                    className="group-hover:translate-x-0.5 transition-transform"
-                  />
-                </Button>
-              </motion.div>
-            </Link>
+            <motion.div
+              whileHover={{ scale: 1.05, y: -2 }}
+              whileTap={{ scale: 0.95 }}
+              transition={{ duration: 0.2 }}
+              className="group">
+              <Button
+                href="https://zsoltmarku.com/contact"
+                target="_blank"
+                rel="noopener noreferrer"
+                size="lg"
+                className="min-w-48 group">
+                Get your quote
+                <ExternalLink
+                  size={16}
+                  className="group-hover:translate-x-0.5 transition-transform"
+                />
+              </Button>
+            </motion.div>
           </div>
         </motion.div>
       </motion.div>

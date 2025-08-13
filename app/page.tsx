@@ -1,8 +1,8 @@
 "use client";
 
-import Link from "next/link";
 import { motion } from "framer-motion";
 import { ArrowRight, Gem, Watch, ShoppingBag } from "lucide-react";
+import { Button } from "@/components/ui/Button";
 
 export default function Home() {
   return (
@@ -52,29 +52,30 @@ export default function Home() {
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.8, delay: 0.3 }}
               className="mt-10 flex flex-col sm:flex-row gap-4 justify-center">
-              <Link
-                href="/products"
-                className="group inline-flex items-center gap-2 px-8 py-4 rounded-xl text-lg font-medium transition-all duration-200 hover:scale-105"
-                style={{
-                  background: "var(--accent)",
-                  color: "#0b1220",
-                }}>
-                Explore Accessories
-                <ArrowRight
-                  size={20}
-                  className="group-hover:translate-x-1 transition-transform"
-                />
-              </Link>
-              <Link
-                href="/about"
-                className="inline-flex items-center gap-2 px-8 py-4 rounded-xl text-lg font-medium border transition-all duration-200 hover:scale-105"
-                style={{
-                  borderColor: "var(--border)",
-                  color: "var(--fg)",
-                  background: "var(--card)",
-                }}>
-                Our Story
-              </Link>
+              <motion.div
+                whileHover={{ scale: 1.05, y: -2 }}
+                whileTap={{ scale: 0.95 }}>
+                <Button
+                  href="/products"
+                  size="xl"
+                  className="group">
+                  Explore Accessories
+                  <ArrowRight
+                    size={20}
+                    className="group-hover:translate-x-1 transition-transform"
+                  />
+                </Button>
+              </motion.div>
+              <motion.div
+                whileHover={{ scale: 1.05, y: -2 }}
+                whileTap={{ scale: 0.95 }}>
+                <Button
+                  href="/about"
+                  variant="secondary"
+                  size="xl">
+                  Our Story
+                </Button>
+              </motion.div>
             </motion.div>
           </motion.div>
         </div>
@@ -176,19 +177,20 @@ export default function Home() {
               perfect accessories with Fashion Foundry. From handbags to
               jewelry, find pieces that define your unique style.
             </p>
-            <Link
-              href="/products"
-              className="group inline-flex items-center gap-2 px-10 py-5 rounded-xl text-lg font-medium transition-all duration-200 hover:scale-105"
-              style={{
-                background: "var(--accent)",
-                color: "#0b1220",
-              }}>
-              Start Shopping
-              <ArrowRight
-                size={20}
-                className="group-hover:translate-x-1 transition-transform"
-              />
-            </Link>
+            <motion.div
+              whileHover={{ scale: 1.05, y: -2 }}
+              whileTap={{ scale: 0.95 }}>
+              <Button
+                href="/products"
+                size="xl"
+                className="group">
+                Start Shopping
+                <ArrowRight
+                  size={20}
+                  className="group-hover:translate-x-1 transition-transform"
+                />
+              </Button>
+            </motion.div>
           </motion.div>
         </div>
       </section>
