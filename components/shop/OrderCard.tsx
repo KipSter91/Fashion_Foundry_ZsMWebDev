@@ -375,22 +375,6 @@ export function OrderCard({ order }: Props) {
                     </span>
                   </div>
                 )}
-                <div className="flex justify-between text-sm">
-                  <span style={{ color: "var(--muted)" }}>Shipping</span>
-                  <span
-                    className="font-medium"
-                    style={{ color: "var(--fg)" }}>
-                    {formatPrice(0, currency)}
-                  </span>
-                </div>
-                <div className="flex justify-between text-sm">
-                  <span style={{ color: "var(--muted)" }}>Tax</span>
-                  <span
-                    className="font-medium"
-                    style={{ color: "var(--fg)" }}>
-                    {formatPrice(0, currency)}
-                  </span>
-                </div>
                 <div
                   className="flex justify-between items-center pt-3 border-t"
                   style={{ borderColor: "var(--border)" }}>
