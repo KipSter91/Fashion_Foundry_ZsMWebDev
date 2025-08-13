@@ -220,7 +220,7 @@ export default function Header() {
                 style={{
                   background: "var(--accent)",
                   fontSize: "10px",
-                  lineHeight: "1"
+                  lineHeight: "1",
                 }}>
                 {cartItemCount > 9 ? "9+" : cartItemCount}
               </motion.span>
